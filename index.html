@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="km"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ea580c"><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><title>Price Scanner</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:17px/1.5 "Noto Sans Khmer",system-ui,sans-serif;background:#f5f5f4;color:#1c1917;padding-bottom:80px}
+header{background:#ea580c;color:#fff;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));font-weight:700;position:sticky;top:0;z-index:5}
+main{padding:14px;max-width:640px;margin:auto}.pg{display:none}.pg.on{display:block}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:18px;font:inherit;font-weight:700;font-size:19px;background:#ea580c;color:#fff;margin:10px 0;text-align:center}
+.btn.g{background:#fff;color:#c2410c;border:2px solid #ea580c}
+input,select{width:100%;padding:14px;font:inherit;border:2px solid #d6d3d1;border-radius:12px;background:#fff;margin:6px 0 12px}
+label{font-weight:600;font-size:15px}
+.cd{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:10px;margin:8px 0;font:inherit;color:inherit}
+.th{width:60px;height:60px;border-radius:10px;background:#f5f5f4;display:grid;place-items:center;font-size:28px;flex:none;overflow:hidden}
+.th img,.big img{width:100%;height:100%;object-fit:cover}.in{flex:1;min-width:0}.in b{display:block}
+.in small{color:#78716c;display:block}.in em{color:#15803d;font-style:normal;font-weight:700;font-size:14px}
+.pr{font-weight:800;color:#c2410c;font-size:18px}
+.box{background:#fff;border-radius:16px;padding:16px;margin:10px 0;border:1px solid #e7e5e4}
+.big{height:220px;border-radius:16px;background:#e7e5e4;display:grid;place-items:center;font-size:70px;overflow:hidden;margin-bottom:10px}
+.price{font-size:40px;font-weight:800;color:#c2410c;line-height:1.2}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f5f5f4}.row span:first-child{color:#78716c}
+.warn{background:#fef3c7;border-radius:12px;padding:12px;margin:10px 0;font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.chip{flex:none;border:1px solid #d6d3d1;background:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-size:15px}.chip.on{background:#ea580c;color:#fff;border-color:#ea580c}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #e7e5e4;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:8px 0;font:inherit;font-size:12px;color:#78716c}nav button i{display:block;font-style:normal;font-size:24px}nav button.on{color:#ea580c;font-weight:700}
+#prev{width:100%;border-radius:16px;margin-top:8px;display:none}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1c1917;color:#fff;padding:10px 18px;border-radius:99px;display:none;z-index:9;font-size:15px}
+.sp{text-align:center;padding:24px;color:#78716c}
+</style></head><body>
+<header data-i="app"></header>
+<main>
+<section id="home" class="pg on">
+ <div class="box"><b><span id="cnt">0</span> <span data-i="items"></span></b><br><small id="syn"></small></div>
+ <div id="demo" class="warn" data-i="demo"></div>
+ <button class="btn" onclick="show('scan')">📷 <span data-i="takeph"></span></button>
+ <button class="btn g" onclick="show('search')">🔍 <span data-i="searchm"></span></button>
+ <button class="btn g" onclick="sync()">🔄 <span data-i="sync"></span></button>
+</section>
+<section id="scan" class="pg">
+ <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+ <button class="btn" onclick="cam.click()">📷 <span data-i="takeph"></span></button>
+ <img id="prev" alt="">
+ <div id="res"></div>
+</section>
+<section id="search" class="pg">
+ <input id="q" type="search" data-p="ph" oninput="doSearch()">
+ <div id="sr"></div>
+</section>
+<section id="list" class="pg"><div class="chips" id="chips"></div><div id="lr"></div></section>
+<section id="detail" class="pg"><div id="dt"></div><button class="btn g" onclick="show(back)">← <span data-i="back"></span></button></section>
+<section id="settings" class="pg">
+ <label data-i="sheet"></label><input id="s_sheet" placeholder="https://docs.google.com/spreadsheets/...">
+ <label data-i="key"></label><input id="s_key" type="password" placeholder="AIza...">
+ <label>Model</label><input id="s_model">
+ <label data-i="cur"></label><input id="s_cur" placeholder="$ / ៛ / USD">
+ <label data-i="lang"></label><select id="lang"><option value="km">ខ្មែរ</option><option value="en">English</option></select>
+ <button class="btn" onclick="save()">💾 <span data-i="saved2"></span></button>
+</section>
+</main>
+<nav>
+ <button data-n="home" onclick="show('home')"><i>🏠</i><span data-i="home"></span></button>
+ <button data-n="scan" onclick="show('scan')"><i>📷</i><span data-i="scan"></span></button>
+ <button data-n="search" onclick="show('search')"><i>🔍</i><span data-i="search"></span></button>
+ <button data-n="list" onclick="show('list')"><i>📋</i><span data-i="list"></span></button>
+ <button data-n="settings" onclick="show('settings')"><i>⚙️</i><span data-i="set"></span></button>
+</nav>
+<div id="toast"></div>
+<script>
+const T={km:{app:'ម៉ាស៊ីនស្កេនតម្លៃសម្ភារៈសំណង់',home:'ទំព័រដើម',scan:'ស្កេន',search:'ស្វែងរក',list:'បញ្ជី',set:'កំណត់',takeph:'ថតរូបទំនិញ',searchm:'ស្វែងរកដោយដៃ',items:'ទំនិញ',sync:'ធ្វើបច្ចុប្បន្នភាពតម្លៃ',synced:'ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ ',never:'មិនទាន់ធ្វើសមកាលកម្ម',analyzing:'កំពុងវិភាគរូបភាព...',sure:'ប្រហែលត្រូវ',unsure:'មិនប្រាកដ។ សូមជ្រើសរើសទំនិញត្រឹមត្រូវ (តម្លៃមិនទាន់បង្ហាញ)',none:'រកមិនឃើញ។ សូមស្វែងរកដោយដៃ',nokey:'សូមបញ្ចូល Gemini API Key ក្នុងការកំណត់ ឬស្វែងរកដោយដៃ',price:'តម្លៃលក់',whole:'តម្លៃលក់ដុំ',stock:'ស្តុក',unit:'ឯកតា',code:'កូដ',cat:'ប្រភេទ',ph:'ស្វែងរកតាមឈ្មោះ ឬកូដ...',sheet:'តំណ Google Sheets',key:'Gemini API Key (ឥតគិតថ្លៃ)',lang:'ភាសា',cur:'រូបិយប័ណ្ណ',saved:'បានរក្សាទុក',saved2:'រក្សាទុក និងធ្វើបច្ចុប្បន្នភាព',err:'មានបញ្ហា សូមពិនិត្យការកំណត់',demo:'កំពុងប្រើទិន្នន័យគំរូ។ សូមភ្ជាប់ Google Sheets ក្នុងការកំណត់។',back:'ត្រឡប់ក្រោយ',all:'ទាំងអស់',nores:'គ្មានលទ្ធផល',ok:'ធ្វើបច្ចុប្បន្នភាពរួចរាល់',seen:'ឃើញ៖ '},
+en:{app:'Construction Material Price Scanner',home:'Home',scan:'Scan',search:'Search',list:'List',set:'Settings',takeph:'Take Product Photo',searchm:'Search Manually',items:'products',sync:'Update Prices',synced:'Last updated: ',never:'Not synced yet',analyzing:'Analyzing photo...',sure:'Likely match',unsure:'Not sure. Please pick the correct product (price hidden until chosen)',none:'No match found. Try manual search.',nokey:'Enter a Gemini API key in Settings, or search manually',price:'Selling price',whole:'Wholesale price',stock:'Stock',unit:'Unit',code:'Code',cat:'Category',ph:'Search by name or code...',sheet:'Google Sheets link',key:'Gemini API Key (free)',lang:'Language',cur:'Currency',saved:'Saved',saved2:'Save & Update',err:'Error. Check settings',demo:'Using sample data. Connect your Google Sheet in Settings.',back:'Back',all:'All',nores:'No results',ok:'Updated',seen:'Seen: '}};
+const $=s=>document.querySelector(s);
+let S={lang:'km',cur:'$',model:'gemini-2.5-flash',sheet:'',key:'',...JSON.parse(localStorage.s||'{}')};
+const DEMO=[['CEM-001','Cement 50kg (Angkor)','ស៊ីម៉ង់ត៍ 50kg','bag',7.5,7,120,'Cement'],['STL-010','Steel bar 10mm x 12m','ដែកគោល 10mm','piece',6.2,5.9,300,'Steel'],['STL-012','Steel bar 12mm x 12m','ដែកគោល 12mm','piece',8.9,8.5,210,'Steel'],['PVC-021','PVC pipe 21mm x 4m','បំពង់ PVC 21mm','piece',1.8,1.6,90,'Pipes'],['PVC-034','PVC pipe 34mm x 4m','បំពង់ PVC 34mm','piece',3.1,2.9,60,'Pipes'],['PNT-005','Wall paint white 5L','ថ្នាំលាបជញ្ជាំង 5L','can',24,22,35,'Paint'],['ELE-002','Electric wire 2.5mm 100m','ខ្សែភ្លើង 2.5mm','roll',38,35,18,'Electrical'],['SND-001','Sand','ខ្សាច់','m3',9,8,0,'Sand']].map(r=>({code:r[0],name:r[1],name2:r[2],unit:r[3],price:r[4],wholesale:r[5],stock:r[6],cat:r[7],image:''}));
+let P=JSON.parse(localStorage.p||'null')||DEMO,back='home',cur=null;
+const t=k=>T[S.lang][k]||k,e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const m=n=>n==null||isNaN(n)?'—':(S.cur=='$'?'$'+n.toLocaleString('en',{maximumFractionDigits:2}):n.toLocaleString('en')+' '+S.cur);
+const num=v=>{const x=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return isNaN(x)?null:x};
+function toast(x){const o=$('#toast');o.textContent=x;o.style.display='block';setTimeout(()=>o.style.display='none',2500)}
+function ap(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-i]').forEach(x=>x.textContent=t(x.dataset.i));document.querySelectorAll('[data-p]').forEach(x=>x.placeholder=t(x.dataset.p));
+ $('#s_sheet').value=S.sheet;$('#s_key').value=S.key;$('#s_model').value=S.model;$('#s_cur').value=S.cur;$('#lang').value=S.lang;
+ P.forEach((p,i)=>p.i=i);$('#cnt').textContent=P.length;$('#demo').style.display=localStorage.p?'none':'block';
+ $('#syn').textContent=localStorage.t?t('synced')+new Date(+localStorage.t).toLocaleString():t('never');chipsR();doSearch();listR()}
+function show(id){if(id!='detail')back=id;document.querySelectorAll('.pg').forEach(x=>x.classList.toggle('on',x.id==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.n==id));scrollTo(0,0)}
+const fi=u=>{const x=(u||'').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*?id=)([\w-]+)/);return x?`https://drive.google.com/thumbnail?id=${x[1]}&sz=w500`:u};
+const img=p=>p.image?`<img loading="lazy" src="${e(p.image)}" onerror="this.outerHTML='🧱'">`:'🧱';
+const card=(p,pr,c)=>`<button class="cd" onclick="det(${p.i})"><div class="th">${img(p)}</div><div class="in"><b>${e(p.name)}</b><small>${e(p.code)}${p.name2?' · '+e(p.name2):''}</small>${c?`<em>${c}</em>`:''}</div>${pr?`<span class="pr">${m(p.price)}</span>`:''}</button>`;
+function det(i){const p=P[i];back=document.querySelector('.pg.on').id=='detail'?back:document.querySelector('.pg.on').id;
+ $('#dt').innerHTML=`<div class="big">${img(p)}</div><div class="box"><b style="font-size:20px">${e(p.name)}</b>${p.name2?'<br>'+e(p.name2):''}<div class="price">${m(p.price)}</div><small>${t('price')} / ${e(p.unit)}</small>
+ ${p.wholesale!=null?`<div class="row"><span>${t('whole')}</span><b>${m(p.wholesale)}</b></div>`:''}<div class="row"><span>${t('code')}</span><b>${e(p.code)}</b></div><div class="row"><span>${t('unit')}</span><b>${e(p.unit)}</b></div>
+ <div class="row"><span>${t('stock')}</span><b style="color:${p.stock>0?'#15803d':'#b91c1c'}">${p.stock??'—'}</b></div>${p.cat?`<div class="row"><span>${t('cat')}</span><b>${e(p.cat)}</b></div>`:''}</div>`;
+ show('detail')}
+function hay(p){return(p.code+' '+p.name+' '+p.name2+' '+p.cat).toLowerCase()}
+function doSearch(){const q=$('#q').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const r=q.length?P.filter(p=>q.every(w=>hay(p).includes(w))).slice(0,50):P.slice(0,30);
+ $('#sr').innerHTML=r.map(p=>card(p,1)).join('')||`<div class="sp">${t('nores')}</div>`}
+let fc='';function chipsR(){const c=[...new Set(P.map(p=>p.cat).filter(Boolean))];
+ $('#chips').innerHTML=[`<button class="chip ${fc?'':'on'}" onclick="fc='';chipsR();listR()">${t('all')}</button>`,...c.map(x=>`<button class="chip ${fc==x?'on':''}" onclick="fc=this.textContent;chipsR();listR()">${e(x)}</button>`)].join('')}
+function listR(){$('#lr').innerHTML=P.filter(p=>!fc||p.cat==fc).slice(0,300).map(p=>card(p,1)).join('')}
+/* Google Sheets */
+function csv(s){const r=[];let w=[],c='',q=0;for(let i=0;i<s.length;i++){const h=s[i];if(q){if(h=='"'){if(s[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==','){w.push(c);c=''}else if(h=='\n'||h=='\r'){if(h=='\r'&&s[i+1]=='\n')i++;w.push(c);r.push(w);w=[];c=''}else c+=h}if(c||w.length){w.push(c);r.push(w)}return r}
+function norm(u){u=u.trim();if(/\/pub/.test(u))return u.includes('output=csv')?u:u.replace(/output=\w+/,'')+(u.includes('?')?'&':'?')+'output=csv';
+ const id=(u.match(/\/d\/([\w-]+)/)||[])[1],g=(u.match(/gid=(\d+)/)||[])[1];if(!id)throw 0;return`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv`+(g?'&gid='+g:'')}
+async function sync(){if(!S.sheet){toast(t('demo'));return show('settings')}
+ try{const r=await fetch(norm(S.sheet));if(!r.ok)throw 0;const R=csv(await r.text()),H=R[0].map(h=>h.toLowerCase().trim()),u=new Set();
+  const f=a=>{const i=H.findIndex((h,j)=>!u.has(j)&&a.some(x=>h.includes(x)));if(i>=0)u.add(i);return i};
+  const wh=f(['wholesale','ដុំ']),co=f(['code','sku','កូដ']),un=f(['unit','ឯកតា']),st=f(['stock','qty','quantity','ស្តុក']),im=f(['image','photo','img','picture','រូបភាព']),ca=f(['category','ប្រភេទ']),pr=f(['price','តម្លៃ']),n2=f(['name_km','name_en','khmer','english','ឈ្មោះខ្មែរ']),nm=f(['name','product','item','ឈ្មោះ','ទំនិញ']);
+  if(nm<0||pr<0)throw 0;const g=(w,i)=>i>=0?(w[i]||'').trim():'';
+  const n=R.slice(1).map(w=>({code:g(w,co),name:g(w,nm),name2:g(w,n2),unit:g(w,un),price:num(g(w,pr)),wholesale:num(g(w,wh)),stock:num(g(w,st)),cat:g(w,ca),image:fi(g(w,im))})).filter(p=>p.name);
+  if(!n.length)throw 0;P=n;localStorage.p=JSON.stringify(n);localStorage.t=Date.now();ap();toast(t('ok'))}catch(x){toast(t('err'))}}
+function save(){S={lang:$('#lang').value,cur:$('#s_cur').value.trim()||'$',model:$('#s_model').value.trim()||'gemini-2.5-flash',sheet:$('#s_sheet').value,key:$('#s_key').value.trim()};localStorage.s=JSON.stringify(S);ap();toast(t('saved'));if(S.sheet)sync()}
+/* AI scan */
+const shrink=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};i.src=URL.createObjectURL(f)});
+async function ai(d){const L=P.length<=700;
+ const pr=`You identify construction materials in a hardware store in Cambodia (cement, steel bars, PVC pipes, paint, electrical items, tools, etc.).`+(L?`\nProduct list (code|name):\n${P.map(p=>p.code+'|'+p.name+(p.name2?' / '+p.name2:'')).join('\n')}\n`:'')+`\nLook at the photo. Return ONLY JSON: {"label":"what you see, with brand and size if visible","keywords":["english and khmer words likely in the product name"],"matches":[${L?'{"code":"exact code from list","confidence":0.0-1.0}':''}]}.${L?' Give up to 5 matches from the list only. Be honest: use confidence below 0.5 if unsure, and an empty array if nothing fits.':''}`;
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${S.model}:generateContent?key=${S.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:pr},{inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json',temperature:.1}})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g,''))}
+$('#cam').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const R=$('#res'),pv=$('#prev');
+ const d=await shrink(f);pv.src=d;pv.style.display='block';ev.target.value='';
+ if(!S.key){R.innerHTML=`<div class="warn">${t('nokey')}</div>`;return}
+ R.innerHTML=`<div class="sp">⏳ ${t('analyzing')}</div>`;
+ try{const a=await ai(d),C={};
+  (a.matches||[]).forEach(x=>{const p=P.find(p=>p.code==x.code);if(p)C[p.i]=Math.max(C[p.i]||0,+x.confidence||0)});
+  const tk=[...(a.keywords||[]),...String(a.label||'').split(/\s+/)].map(x=>String(x).toLowerCase()).filter(x=>x.length>2);
+  if(tk.length)P.forEach(p=>{const h=hay(p),s=tk.filter(x=>h.includes(x)).length/tk.length*.5;if(s>.15&&!C[p.i])C[p.i]=s});
+  const L=Object.entries(C).map(([i,c])=>({p:P[i],c})).sort((x,y)=>y.c-x.c).slice(0,6).filter(x=>x.c>.15);
+  const ok=L[0]&&L[0].c>=.8&&(!L[1]||L[0].c-L[1].c>=.25);
+  let h=`<div class="box"><small>${t('seen')}${e(a.label||'')}</small></div>`;
+  if(!L.length)h+=`<div class="warn">${t('none')}</div><button class="btn g" onclick="show('search')">🔍 ${t('searchm')}</button>`;
+  else if(ok)h+=card(L[0].p,1,`${t('sure')} ${Math.round(L[0].c*100)}%`)+L.slice(1,4).map(x=>card(x.p,0,Math.round(x.c*100)+'%')).join('');
+  else h+=`<div class="warn">${t('unsure')}</div>`+L.map(x=>card(x.p,0,Math.round(x.c*100)+'%')).join('');
+  R.innerHTML=h}catch(x){R.innerHTML=`<div class="warn">${t('err')}<br><small>${e(x.message||x)}</small></div>`}};
+ap();show('home');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(S.sheet&&navigator.onLine)sync();
+</script></body></html>
