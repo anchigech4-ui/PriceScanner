@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="km"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Moul&display=swap">
+<link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Price Scanner">
+<link rel="icon" href="icon-192.png"><title>Price Scanner</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mut:#64748b;--bd:#e2e8f0;--pri:#1d4ed8;--pri2:#dbeafe;--warn:#fef3c7;--hd:#1e40af}
+body.dark{--bg:#0b1220;--card:#111a2e;--tx:#e5e7eb;--mut:#94a3b8;--bd:#233252;--pri:#3b82f6;--pri2:#16233f;--warn:#3b2f12;--hd:#0f1b33}
+body.dark header{background:var(--hd)}body.dark .sn{color:#93c5fd}input,select{color:var(--tx)}
+body:not(.c-pw) .k-pw,body:not(.c-ic) .k-ic,body:not(.c-iv) .k-iv,body:not(.c-ow) .k-ow,body:not(.c-id) .k-id{display:none!important}
+#mn{position:fixed;top:56px;right:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:30;min-width:230px;overflow:hidden}#mn[hidden]{display:none}#mn button{display:block;width:100%;text-align:left;padding:14px 16px;border:0;background:none;font:inherit;color:var(--tx)}
+#lgn{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;justify-content:center;padding:20px;overflow:auto}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:17px/1.5 "Noto Sans Khmer",system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:80px}
+header{display:flex;justify-content:space-between;align-items:center;background:var(--pri);color:#fff;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));font-weight:700;position:sticky;top:0;z-index:5}
+main{padding:14px;max-width:640px;margin:auto}.pg{display:none}.pg.on{display:block}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:18px;font:inherit;font-weight:700;font-size:19px;background:var(--pri);color:#fff;margin:10px 0;text-align:center}
+.btn.g{background:var(--card);color:var(--pri);border:2px solid var(--pri)}
+input,select{width:100%;padding:14px;font:inherit;border:2px solid var(--bd);border-radius:12px;background:var(--card);margin:6px 0 12px}
+label{font-weight:600;font-size:15px}
+.cd{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;margin:8px 0;font:inherit;color:inherit}
+.th{width:72px;height:72px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:28px;flex:none;overflow:hidden}
+.th img,.big img{width:100%;height:100%;object-fit:cover}.in{flex:1;min-width:0}.in b{display:block}
+.in small{color:var(--mut);display:block}.in em{color:#15803d;font-style:normal;font-weight:700;font-size:14px}
+.pr{font-weight:800;color:var(--pri);font-size:18px}
+.box{background:var(--card);border-radius:16px;padding:16px;margin:10px 0;border:1px solid var(--bd)}
+.big{height:220px;border-radius:16px;background:var(--bd);display:grid;place-items:center;font-size:70px;overflow:hidden;margin-bottom:10px}
+.price{font-size:40px;font-weight:800;color:var(--pri);line-height:1.2}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bg)}.row span:first-child{color:var(--mut)}
+.warn{background:var(--warn);border-radius:12px;padding:12px;margin:10px 0;font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.chip{flex:none;border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:8px 14px;font:inherit;font-size:15px}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{position:relative;flex:1;border:0;background:none;padding:8px 0;font:inherit;font-size:11px;color:var(--mut)}nav button i{display:block;font-style:normal;font-size:24px}nav button.on{color:var(--pri);font-weight:700}
+#prev{width:100%;border-radius:16px;margin-top:8px;display:none}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:10px 18px;border-radius:99px;display:none;z-index:9;font-size:15px}
+.sp{text-align:center;padding:24px;color:var(--mut)}
+.tw{overflow-x:auto}.tb{border-collapse:collapse;width:100%;min-width:480px;font-size:14px}.tb th,.tb td{border:1px solid var(--bd);padding:6px;text-align:left}.tb th{background:var(--pri2)}.tb input{width:64px;padding:6px;margin:0;border-radius:8px}.tb .gt td{font-weight:800;background:var(--pri2)}
+.x{border:0;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:6px 10px;font-size:16px}.kp{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;text-align:center}.kp b{display:block;font-size:19px;color:var(--pri)}.kp small{color:var(--mut)}#dash{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.inv h2{margin:0 0 6px}.rw{display:flex;justify-content:space-between;gap:8px}#pa{display:none}#bd{position:absolute;top:2px;right:14%;background:#dc2626;color:#fff;border-radius:99px;font-size:11px;min-width:18px;padding:0 5px;display:none}
+@media print{body.dark{--bg:#fff;--card:#fff;--tx:#000;--mut:#555;--bd:#ccc;--pri:#1d4ed8;--pri2:#dbeafe}.sn{color:#1f3a6e!important}body>*:not(#pa){display:none!important}#pa{display:block!important}body{background:var(--card);padding:0}.tb{min-width:0}.inv{border:0}}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ct{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;padding:0;font:inherit;color:inherit;text-align:left}.ci{height:120px;background:var(--bd);display:grid;place-items:center;font-size:44px;overflow:hidden}.ci img{width:100%;height:100%;object-fit:cover}.ct b{display:block;padding:8px 10px 0}.ct small{display:block;padding:0 10px 8px;color:var(--mut)}
+.sh{font-size:19px;font-weight:700;padding:12px 4px 4px}.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:32px;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:6}.qa{font-size:24px;padding:4px 2px}
+.ps{display:flex;gap:8px;margin-bottom:10px}.ps img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid var(--bd)}
+.av{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.15;text-align:center;padding:2px;overflow:hidden}.av i{font-style:normal;font-size:1.6em}.av b{font-size:1.05em;overflow-wrap:anywhere}.av em{font-style:normal;opacity:.75;font-size:.9em}.big .av{font-size:26px}.ci .av{font-size:19px}.ic button{font-size:26px;border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:4px 8px;margin:0 6px 6px 0}
+.sn{font-family:Moul,"Noto Serif Khmer",serif;font-weight:400;font-size:24px;line-height:1.6;color:#1f3a6e;text-align:center;margin:0 0 10px}.ft{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:14px}.ph{font-size:16px}.qr{text-align:center}.qr img{width:150px;height:150px;image-rendering:pixelated}.qr small{display:block;color:var(--mut)}
+.sb{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:30px;padding:0 8px 0 18px;height:56px;box-shadow:0 2px 8px rgba(0,0,0,.14);margin:4px 0 12px}.sb:focus-within{box-shadow:0 3px 14px rgba(0,0,0,.28)}
+.sb>svg{width:24px;height:24px;fill:var(--mut);flex:none}.sb input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;margin:0;padding:0;font:inherit;font-size:17px;color:var(--tx);border-radius:0}.sb input::-webkit-search-cancel-button{display:none}
+.sb .sc{width:46px;height:46px;border-radius:50%;border:0;background:none;display:grid;place-items:center;padding:0;flex:none}.sb .sc:active{background:var(--pri2)}.sb .sc svg{width:26px;height:26px;fill:var(--pri)}
+#cm{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:flex-end}#cm[hidden]{display:none}#cm .sheet{width:100%;background:var(--card);border-radius:22px 22px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.pr small,.price small{display:block;font-weight:400;color:var(--mut);font-size:12px}.kp b small{font-size:12px}
+</style></head><body>
+<header><span data-i="app"></span><span style="display:flex;gap:16px;align-items:center"><b id="ss" style="font-size:16px"></b><b onclick="goS()" style="font-size:22px">🔍</b><b onclick="mn()" style="font-size:26px;padding:0 4px">⋮</b></span></header>
+<div id="mn" hidden></div>
+<main>
+<section id="home" class="pg on">
+ <div class="sb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input id="hq" type="search" data-p="ph" onfocus="goS()" autocomplete="off"><button class="sc" onclick="cmo()" aria-label="Camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8.2a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"/></svg></button></div>
+ <div id="dash"></div>
+ <button class="btn" onclick="show('scan');cam.click()">📷 <span data-i="takeph"></span></button>
+ <button class="btn g" onclick="show('scan');gal.click()">🖼 <span data-i="upload"></span></button>
+ <button class="btn g k-iv" onclick="show('his')">🕘 <span data-i="oldinv"></span></button>
+ <button class="btn g" onclick="show('list')">📋 <span data-i="allitems"></span></button>
+ <button class="btn g k-pw" onclick="edit(-1)">➕ <span data-i="add"></span></button>
+ <button class="btn g" id="syncb" onclick="syncAll()">🔄 <span data-i="sync"></span></button>
+ <div id="demo" class="warn" data-i="demo"></div>
+ <div class="box"><b><span id="cnt">0</span> <span data-i="items"></span></b><br><small id="syn"></small></div>
+</section>
+<section id="scan" class="pg">
+ <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+ <input type="file" id="gal" accept="image/*" hidden>
+ <button class="btn" onclick="cam.click()">📷 <span data-i="takeph"></span></button>
+ <button class="btn g" onclick="gal.click()">🖼 <span data-i="upload"></span></button>
+ <img id="prev" alt="">
+ <div id="res"></div>
+</section>
+<section id="search" class="pg">
+ <div class="sb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input id="q" type="search" data-p="ph" oninput="doSearch()" autocomplete="off"><button class="sc" onclick="cmo()" aria-label="Camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8.2a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"/></svg></button></div>
+ <div id="sr"></div>
+</section>
+<section id="list" class="pg"><div class="gr" id="cg"></div><button class="fab k-pw" onclick="edit(-1)">+</button></section>
+<section id="cat" class="pg"><div id="cr"></div><input type="file" id="ccam" accept="image/*" hidden><button class="fab k-pw" onclick="edit(-1,CK)">+</button></section>
+<section id="detail" class="pg"><div id="dt"></div><button class="btn g" onclick="show(back)">← <span data-i="back"></span></button></section>
+<section id="pf" class="pg"><div id="pfv"></div></section>
+<section id="um" class="pg"><div id="umv"></div></section>
+<section id="bk" class="pg"><div id="bkv"></div></section>
+<section id="sc" class="pg"><div id="scv"></div></section>
+<section id="lg" class="pg"><div id="lgv"></div></section>
+<section id="inv" class="pg">
+ <button class="btn g k-iv" onclick="show('his')">🕘 <span data-i="oldinv"></span></button>
+ <div class="box"><b id="iv_no"></b><br><small id="iv_dt"></small></div>
+ <label data-i="cust"></label><input id="iv_c" oninput="cn(this.value)">
+ <div id="iv_t"></div>
+ <button class="btn g" onclick="show('search')">➕ <span data-i="addmore"></span></button>
+ <button class="btn" onclick="si()">💾 <span data-i="saveinv"></span></button>
+ <button class="btn g" onclick="prt(vd())">🖨 <span data-i="print"></span></button>
+ <button class="btn g" onclick="prt(vd(),1)">📄 <span data-i="pdf"></span></button>
+ <button class="btn g" onclick="sh(vd())">📤 <span data-i="share"></span></button>
+ <button class="btn g" onclick="ci()">🧹 <span data-i="clearinv"></span></button>
+</section>
+<section id="his" class="pg"><input id="hs" type="search" data-p="hqi" oninput="hl()"><div id="hr"></div><button class="btn g" onclick="exi()">⬇️ <span data-i="expinv"></span></button></section>
+<section id="iv" class="pg"><div id="ivb"></div>
+ <button class="btn g" onclick="prt(CV)">🖨 <span data-i="print"></span></button>
+ <button class="btn g" onclick="prt(CV,1)">📄 <span data-i="pdf"></span></button>
+ <button class="btn" onclick="sh(CV)">📤 <span data-i="share"></span></button>
+ <button class="btn g" onclick="show('his')">← <span data-i="back"></span></button>
+ <button class="btn g k-id" style="color:#b91c1c;border-color:#b91c1c" onclick="dv()" >🗑 <span data-i="delinv"></span></button>
+</section>
+<section id="edit" class="pg"><div id="ef"></div></section>
+<section id="settings" class="pg">
+ <label data-i="cloud"></label><input id="s_cloud" placeholder="https://script.google.com/macros/s/.../exec">
+ 
+ <button class="btn" onclick="cs(1)">☁️ <span data-i="csync"></span></button><small id="cst"></small>
+ <button class="btn g" onclick="shareCfg()">📤 <span data-i="cfgshare"></span></button>
+ <label data-i="cfgin"></label><input id="s_cfg" placeholder="#cfg=..." onchange="applyCfg(this.value);this.value=''">
+ <label data-i="sheet"></label><input id="s_sheet" placeholder="https://docs.google.com/spreadsheets/..."><small data-i="sheetnote"></small>
+ <label data-i="key"></label><input id="s_key" type="password" placeholder="AIza...">
+ <label>Model</label><input id="s_model">
+ <label data-i="shop"></label><input id="s_shop">
+ <label data-i="phones"></label><input id="s_ph" inputmode="tel">
+ <label data-i="qrpay"></label><div class="box" style="text-align:center"><img id="qpv" alt="QR" style="width:170px;height:170px;image-rendering:pixelated"><br><small data-i="qrnote"></small></div>
+ <input type="file" id="qin" accept="image/*" hidden>
+ <button class="btn g" onclick="qin.click()">🖼 <span data-i="qrup"></span></button>
+ <button class="btn g" onclick="qrx()">🚫 <span data-i="qrdel"></span></button>
+ <button class="btn g" onclick="qrr()">↺ <span data-i="qrreset"></span></button>
+ <label data-i="rate"></label><input id="s_rate" inputmode="numeric">
+ <label data-i="cur"></label><select id="s_cur"><option value="៛">៛ រៀល (KHR)</option><option value="$">$ ដុល្លារ (USD)</option></select>
+ <label data-i="lang"></label><select id="lang"><option value="km">ខ្មែរ</option><option value="en">English</option></select>
+ <button class="btn" onclick="save()">💾 <span data-i="saved2"></span></button>
+ <button class="btn g" onclick="ex()">⬇️ <span data-i="export"></span></button>
+ <input type="file" id="imp" accept=".csv,text/csv,text/plain" hidden>
+ <button class="btn g" onclick="imp.click()">⬆️ <span data-i="import"></span></button>
+ <button class="btn g" onclick="clr()">🗑 <span data-i="clear"></span></button>
+</section>
+</main>
+<nav>
+ <button data-n="home" onclick="show('home')"><i>🏠</i><span data-i="home"></span></button>
+ <button data-n="list" onclick="show('list')"><i>📦</i><span data-i="prod"></span></button>
+ <button class="k-ic" data-n="inv" onclick="show('inv')"><i>🧾</i><span data-i="inv"></span><b id="bd"></b></button>
+ <button class="k-iv" data-n="his" onclick="show('his')"><i>🕘</i><span data-i="his"></span></button>
+ <button class="k-ow" data-n="settings" onclick="show('settings')"><i>⚙️</i><span data-i="set"></span></button>
+</nav>
+<div id="lgn"><div class="box"><h2 id="lg_t" style="margin:0 0 8px;color:var(--pri)"></h2><small id="lg_m" style="color:#dc2626"></small>
+ <label data-i="cloud"></label><input id="lg_c" placeholder="https://script.google.com/macros/s/.../exec" onchange="lgC()">
+ <div id="lg_sw" style="display:none"><label data-i="setkey"></label><input id="lg_k" type="password"><label data-i="fullname"></label><input id="lg_n"></div>
+ <label data-i="uname"></label><input id="lg_u" autocomplete="username" autocapitalize="none">
+ <label data-i="pass"></label><div style="position:relative"><input id="lg_p" type="password" autocomplete="current-password"><b onclick="ev2('lg_p')" style="position:absolute;right:12px;top:18px;font-size:20px">👁</b></div>
+ <div id="lg_pw2" style="display:none"><label data-i="pass2"></label><input id="lg_p2" type="password"></div>
+ <button class="btn" id="lg_go" onclick="lgGo()"></button>
+ <button class="btn g" onclick="lgSkip()">← <span data-i="skiplg"></span></button></div></div>
+<div id="cm" hidden onclick="cmc()"><div class="sheet" onclick="event.stopPropagation()">
+ <button class="btn" onclick="cmc();show('scan');cam.click()">📷 <span data-i="takeph"></span></button>
+ <button class="btn g" onclick="cmc();show('scan');gal.click()">🖼 <span data-i="upload"></span></button>
+ <button class="btn g" onclick="cmc()"><span data-i="cancel"></span></button></div></div>
+<div id="pa"></div>
+<div id="toast"></div>
+<script>
+const T={km:{app:'ម៉ាស៊ីនស្កេនតម្លៃសម្ភារៈសំណង់',home:'ទំព័រដើម',scan:'ស្កេន',search:'ស្វែងរក',list:'បញ្ជី',set:'កំណត់',takeph:'ថតរូបទំនិញ',searchm:'ស្វែងរកដោយដៃ',items:'ទំនិញ',sync:'ធ្វើបច្ចុប្បន្នភាពតម្លៃ',synced:'ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ ',never:'មិនទាន់ធ្វើសមកាលកម្ម',analyzing:'កំពុងវិភាគរូបភាព...',sure:'ប្រហែលត្រូវ',unsure:'មិនប្រាកដ។ សូមជ្រើសរើសទំនិញត្រឹមត្រូវ (តម្លៃមិនទាន់បង្ហាញ)',none:'រកមិនឃើញ។ សូមស្វែងរកដោយដៃ',nokey:'សូមបញ្ចូល Gemini API Key ក្នុងការកំណត់ ឬស្វែងរកដោយដៃ',price:'តម្លៃលក់',whole:'តម្លៃលក់ដុំ',stock:'ស្តុក',unit:'ឯកតា',code:'កូដ',cat:'ប្រភេទ',ph:'ស្វែងរកតាមឈ្មោះ ឬកូដ...',sheet:'តំណ Google Sheets',key:'Gemini API Key (ឥតគិតថ្លៃ)',lang:'ភាសា',cur:'រូបិយប័ណ្ណលំនាំដើមសម្រាប់ទំនិញថ្មី',saved:'បានរក្សាទុក',saved2:'រក្សាទុក និងធ្វើបច្ចុប្បន្នភាព',err:'មានបញ្ហា សូមពិនិត្យការកំណត់',demo:'កំពុងប្រើទិន្នន័យគំរូ។ សូមភ្ជាប់ Google Sheets ក្នុងការកំណត់។',back:'ត្រឡប់ក្រោយ',all:'ទាំងអស់',nores:'គ្មានលទ្ធផល',ok:'ធ្វើបច្ចុប្បន្នភាពរួចរាល់',seen:'ឃើញ៖ '},
+en:{app:'Construction Material Price Scanner',home:'Home',scan:'Scan',search:'Search',list:'List',set:'Settings',takeph:'Take Product Photo',searchm:'Search Manually',items:'products',sync:'Update Prices',synced:'Last updated: ',never:'Not synced yet',analyzing:'Analyzing photo...',sure:'Likely match',unsure:'Not sure. Please pick the correct product (price hidden until chosen)',none:'No match found. Try manual search.',nokey:'Enter a Gemini API key in Settings, or search manually',price:'Selling price',whole:'Wholesale price',stock:'Stock',unit:'Unit',code:'Code',cat:'Category',ph:'Search by name or code...',sheet:'Google Sheets link',key:'Gemini API Key (free)',lang:'Language',cur:'Currency',saved:'Saved',saved2:'Save & Update',err:'Error. Check settings',demo:'Using sample data. Connect your Google Sheet in Settings.',back:'Back',all:'All',nores:'No results',ok:'Updated',seen:'Seen: '}};
+Object.assign(T.km,{save:'រក្សាទុក',add:'បន្ថែមទំនិញ',edit:'កែប្រែ',del:'លុបទំនិញនេះ',name:'ឈ្មោះទំនិញ',name2:'ឈ្មោះទី២ (ជម្រើស)',cd:'លុបទំនិញនេះមែនទេ?',export:'ទាញយកទិន្នន័យ (បម្រុងទុក)',import:'នាំចូលទិន្នន័យ (CSV)',clear:'លុបទំនិញទាំងអស់',cc:'លុបទំនិញទាំងអស់មែនទេ? មិនអាចយកមកវិញបានទេ',needname:'សូមបញ្ចូលឈ្មោះ',sheetnote:'ទុកទទេ = ប្រើទិន្នន័យក្នុងទូរស័ព្ទ (កែដោយដៃ)។ បើដាក់តំណ ការធ្វើបច្ចុប្បន្នភាពនឹងជំនួសទិន្នន័យក្នុងទូរស័ព្ទ។',imgu:'តំណរូបភាព (ជម្រើស)',cancel:'បោះបង់',demo:'កំពុងប្រើទិន្នន័យគំរូ។ ចូលការកំណត់ → លុបទំនិញទាំងអស់ រួចបន្ថែមទំនិញរបស់អ្នក។'});
+Object.assign(T.en,{save:'Save',add:'Add Product',edit:'Edit',del:'Delete product',name:'Product name',name2:'Second name (optional)',cd:'Delete this product?',export:'Export data (backup)',import:'Import data (CSV)',clear:'Delete all products',cc:'Delete ALL products? This cannot be undone',needname:'Enter a name',sheetnote:'Empty = use data on this phone (edit by hand). If set, updating replaces phone data.',imgu:'Image link (optional)',cancel:'Cancel',demo:'Using sample data. Settings → Delete all products, then add your own.'});
+Object.assign(T.km,{photos:'រូបភាពសម្រាប់ស្កេន (ប្រៀបធៀបតាមរូបរាង)',addph:'ថតរូបបន្ថែម',maxph:'អតិបរមា ៣ រូប។ ⭐ = រូបសំខាន់ (បង្ហាញក្នុងបញ្ជី) · ✕ = លុប',savref:'រក្សាទុករូបស្កេននេះជារូបរបស់ទំនិញនេះ',savedref:'បានបន្ថែមរូបរួចរាល់',noref:'មិនទាន់មានទំនិញណាមួយមានរូបសម្រាប់ស្កេនទេ។ ចូល ✏️ កែប្រែទំនិញ ហើយថតរូបបន្ថែម ឬស្កេនទំនិញ រួចជ្រើសទំនិញត្រឹមត្រូវ ហើយចុច 📸 រក្សាទុករូប។',nophoto:'ទំនិញមិនទាន់មានរូប៖ '});
+Object.assign(T.en,{photos:'Scan photos (matched by appearance)',addph:'Add photo',maxph:'Max 3 photos. ⭐ = main photo (shown in lists) · ✕ = remove',savref:'Save this scan photo to this product',savedref:'Photo added',noref:'No product has scan photos yet. Open ✏️ Edit and add photos, or scan an item, pick the right product and tap 📸 Save photo.',nophoto:'Products without photos: '});
+Object.assign(T.km,{pcur:'រូបិយប័ណ្ណនៃតម្លៃ',rate:'អត្រាប្តូរប្រាក់ (រៀល ក្នុង $1)',ratel:'អត្រា',gUSD:'សរុបរួម (USD)',gKHR:'សរុបរួម (KHR)',cloudin:'ចូលគណនី Cloud (ជម្រើស)',skiplg:'ប្រើដោយមិនចូលគណនី (ទិន្នន័យក្នុងទូរស័ព្ទ)',lout:'បានចាកចេញ។ ប្រើក្នុងទូរស័ព្ទ',prof:'ប្រវត្តិរូប',um:'គ្រប់គ្រងអ្នកប្រើ',bk:'បម្រុងទុក និងស្តារទិន្នន័យ',sec:'សុវត្ថិភាព',logs:'កំណត់ហេតុសកម្មភាព',dark:'ងងឹត (Dark)',light:'ភ្លឺ (Light)',logout:'ចាកចេញ',uname:'ឈ្មោះគណនី',fullname:'ឈ្មោះពេញ',pass:'លេខសម្ងាត់',pass2:'បញ្ជាក់លេខសម្ងាត់',oldpw:'លេខសម្ងាត់ចាស់',newpw:'លេខសម្ងាត់ថ្មី',chpw:'ប្តូរលេខសម្ងាត់',adduser:'បន្ថែមអ្នកប្រើ',role:'តួនាទី',keep:'ទុកទទេ = មិនប្តូរ',active:'បើកគណនី',deluser:'លុបអ្នកប្រើនេះ',cdu:'លុបអ្នកប្រើនេះមែនទេ?',p_view:'អាចមើលវិក្កយបត្រ (Viewer)',p_all:'មើលវិក្កយបត្រទាំងអស់',p_manage:'លុបវិក្កយបត្រ',p_backup:'Backup & Restore',p_users:'គ្រប់គ្រង Member',bknote:'Backup រក្សាទំនិញ តម្លៃ វិក្កយបត្រ និងការកំណត់ (មិនរួមរូបភាព និងលេខសម្ងាត់)។ មុន Restore ប្រព័ន្ធរក្សាទុក Backup បច្ចុប្បន្នក្នុង Drive ជាមុន។',bknow:'Backup ឥឡូវនេះ',restore:'ស្តារពីឯកសារ Backup',rsconf:'ស្តារទិន្នន័យ? ទិន្នន័យបច្ចុប្បន្ននឹងត្រូវជំនួស (បានរក្សាទុក Backup ជាមុន)។',restored:'ស្តាររួចរាល់',needcl:'ត្រូវភ្ជាប់ Cloud ជាមុន',delpw:'លេខសម្ងាត់លុបទិន្នន័យ',wipe:'លុបទិន្នន័យទាំងអស់',wipewarn:'នឹងលុបទំនិញ និងវិក្កយបត្រទាំងអស់លើគ្រប់ឧបករណ៍។ សូម Backup ជាមុន!',wipecf:'បញ្ជាក់លុប',wiped:'បានលុបទាំងអស់',e_pw:'លេខសម្ងាត់លុបទិន្នន័យមិនត្រឹមត្រូវ',e_match:'លេខសម្ងាត់មិនដូចគ្នា',e_login:'ឈ្មោះគណនី ឬលេខសម្ងាត់មិនត្រឹមត្រូវ',e_weak:'លេខសម្ងាត់ខ្លី (យ៉ាងតិច ៦ តួ) ឬឈ្មោះមិនត្រឹមត្រូវ',e_forb:'គ្មានសិទ្ធិ',e_key:'លេខសម្ងាត់បង្កើត Owner ខុស',e_lock:'ត្រូវចាក់សោ ១០ នាទី ព្រោះបញ្ចូលខុសច្រើនដង',e_auth:'សូមចូលគណនីឡើងវិញ',e_exist:'មាន Owner រួចហើយ',e_name:'ឈ្មោះគណនីជាអក្សរអង់គ្លេស/លេខ ៣-៣០ តួ',e_file:'ឯកសារមិនត្រឹមត្រូវ',setup:'បង្កើតគណនី Owner',login:'ចូលគណនី',mkowner:'បង្កើត Owner',setkey:'លេខសម្ងាត់បង្កើត Owner (KEY ក្នុង Script)',autono:'(លេខចេញពេល Save)',pend:'រង់ចាំ Sync',pending:'រង់ចាំ Sync',synced:'Synced',pendlo:'មានវិក្កយបត្រមិនទាន់ Sync។ ចាកចេញមែនទេ?',cloud:'តំណ Cloud (Google Apps Script)',ckey:'លេខសម្ងាត់ Cloud',csync:'ធ្វើសមកាលកម្មឥឡូវនេះ',csl:'សមកាលកម្មចុងក្រោយ៖ ',cdone:'សមកាលកម្មរួចរាល់',offline:'គ្មានអ៊ីនធឺណិត',cfgshare:'ផ្ញើតំណដំឡើងឲ្យបុគ្គលិក (Telegram...)',cfgin:'បិទភ្ជាប់តំណដំឡើង (ប្រសិនបើមាន)',cfgtxt:'បើកតំណនេះក្នុង Chrome រួចដំឡើងអេប ទំនិញនឹងចេញដោយស្វ័យប្រវត្តិ',needcloud:'សូមបញ្ចូលតំណ Cloud ជាមុន',copied:'បានចម្លងតំណ',cfgok:'កំណត់រួចរាល់',phones:'លេខទូរស័ព្ទ (ញែកដោយក្បៀស)',qrpay:'QR ទូទាត់លុយ (លើវិក្កយបត្រ)',qrnote:'បង្ហាញនៅខាងក្រោមស្តាំនៃវិក្កយបត្រ',qrup:'ដាក់ QR ថ្មី (ពី Gallery)',qrdel:'លាក់ QR ពីវិក្កយបត្រ',qrreset:'ប្រើ QR ដើមវិញ',qrcap:'ស្កេនដើម្បីបង់ប្រាក់',icon:'រូបតំណាង (Emoji) បើគ្មានរូបថត',prod:'ទំនិញ',other:'ផ្សេងៗ',cover:'ប្តូររូបក្រុម',inv:'វិក្កយបត្រ',his:'ប្រវត្តិ',qty:'ចំនួន',total:'តម្លៃសរុប',addinv:'បន្ថែមទៅវិក្កយបត្រ',added:'បានបន្ថែមទៅវិក្កយបត្រ',cust:'ឈ្មោះអតិថិជន',no:'ល.រ',uprice:'តម្លៃរាយ',gtotal:'តម្លៃសរុបរួម',saveinv:'រក្សាទុកវិក្កយបត្រ',print:'បោះពុម្ព',pdf:'ទាញយក PDF',share:'ចែករំលែក (Telegram/Messenger)',clearinv:'សម្អាតវិក្កយបត្រ',addmore:'បន្ថែមទំនិញ',emptyinv:'មិនទាន់មានទំនិញក្នុងវិក្កយបត្រ',savedinv:'បានរក្សាទុកវិក្កយបត្រ',hqi:'ស្វែងរកតាមលេខ ឈ្មោះអតិថិជន ឬកាលបរិច្ឆេទ...',delinv:'លុបវិក្កយបត្រនេះ',cdi:'លុបវិក្កយបត្រនេះមែនទេ?',expinv:'ទាញយកវិក្កយបត្រទាំងអស់ (CSV)',oldinv:'វិក្កយបត្រចាស់ៗ (ប្រវត្តិ)',today:'លក់ថ្ងៃនេះ',allsales:'លក់សរុប',ninv:'វិក្កយបត្រ',pdftip:'ជ្រើស Save as PDF ក្នុងផ្ទាំងព្រីន',nohis:'មិនទាន់មានវិក្កយបត្រ',invno:'លេខវិក្កយបត្រ',upload:'ជ្រើសរូបពី Gallery',allitems:'ទំនិញទាំងអស់',shop:'ឈ្មោះហាង',savedimg:'បានរក្សាទុករូបវិក្កយបត្រ',cic:'សម្អាតវិក្កយបត្រនេះមែនទេ?'});
+Object.assign(T.en,{cloud:'Cloud link (Google Apps Script)',ckey:'Cloud secret key',csync:'Sync now',csl:'Last sync: ',cdone:'Sync complete',offline:'No internet',cfgshare:'Send setup link to staff (Telegram...)',cfgin:'Paste setup link (if you have one)',cfgtxt:'Open this link in Chrome and install the app; products appear automatically',needcloud:'Enter the Cloud link first',copied:'Link copied',cfgok:'Setup applied',phones:'Phone numbers (comma separated)',qrpay:'Payment QR (on invoices)',qrnote:'Shown at the bottom right of the invoice',qrup:'Upload new QR (from Gallery)',qrdel:'Hide QR on invoices',qrreset:'Use original QR',qrcap:'Scan to pay',icon:'Icon (emoji) if no photo',prod:'Products',other:'Other',cover:'Change group photo',inv:'Invoice',his:'History',qty:'Quantity',total:'Total',addinv:'Add to Invoice',added:'Added to invoice',cust:'Customer name',no:'No.',uprice:'Unit price',gtotal:'Grand total',saveinv:'Save Invoice',print:'Print',pdf:'Download PDF',share:'Share (Telegram/Messenger)',clearinv:'Clear invoice',addmore:'Add products',emptyinv:'No items in the invoice yet',savedinv:'Invoice saved',hqi:'Search number, customer or date...',delinv:'Delete this invoice',cdi:'Delete this invoice?',expinv:'Export all invoices (CSV)',oldinv:'Old invoices (History)',today:"Today's sales",allsales:'Total sales',ninv:'Invoices',pdftip:'Choose Save as PDF in the print dialog',nohis:'No invoices yet',invno:'Invoice no.',upload:'Upload from Gallery',allitems:'All products',shop:'Shop name',savedimg:'Invoice image saved',cic:'Clear this invoice?'});
+const $=s=>document.querySelector(s);
+let S={lang:'km',shop:'ដេប៉ូប្រុសសុវណ្ណ',ph:'015749870, 0972150056',cloud:'',theme:'light',rate:4000,addr:'',cur:'៛',model:'gemini-2.5-flash',sheet:'',key:'',...JSON.parse(localStorage.s||'{}')};if(S.shop=='ហាងសម្ភារៈសំណង់')S.shop='ដេប៉ូប្រុសសុវណ្ណ';
+const DEMO=[['CEM-001','Cement 50kg (Angkor)','ស៊ីម៉ង់ត៍ 50kg','bag',7.5,7,120,'Cement'],['STL-010','Steel bar 10mm x 12m','ដែកគោល 10mm','piece',6.2,5.9,300,'Steel'],['STL-012','Steel bar 12mm x 12m','ដែកគោល 12mm','piece',8.9,8.5,210,'Steel'],['PVC-021','PVC pipe 21mm x 4m','បំពង់ PVC 21mm','piece',1.8,1.6,90,'Pipes'],['PVC-034','PVC pipe 34mm x 4m','បំពង់ PVC 34mm','piece',3.1,2.9,60,'Pipes'],['PNT-005','Wall paint white 5L','ថ្នាំលាបជញ្ជាំង 5L','can',24,22,35,'Paint'],['ELE-002','Electric wire 2.5mm 100m','ខ្សែភ្លើង 2.5mm','roll',38,35,18,'Electrical'],['SND-001','Sand','ខ្សាច់','m3',9,8,0,'Sand']].map(r=>({code:r[0],name:r[1],name2:r[2],unit:r[3],price:r[4],wholesale:r[5],stock:r[6],cat:r[7],image:'',pc:'USD',demo:1}));
+let P=JSON.parse(localStorage.p||'null')||(S.cloud||location.hash.startsWith('#cfg=')?[]:DEMO),back='home',cur=null;
+const t=k=>T[S.lang][k]||T.km[k]||k,e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const m=n=>n==null||isNaN(n)?'—':(S.cur=='$'?'$'+n.toLocaleString('en',{maximumFractionDigits:2}):n.toLocaleString('en',{maximumFractionDigits:0})+' ៛');
+const RATE=()=>+S.rate>0?+S.rate:4000,pcOf=p=>p.pc||(S.cur=='$'?'USD':'KHR'),oc=c=>c=='USD'?'KHR':'USD';
+const fU=n=>'$'+(Math.abs(n%1)<1e-9?n.toLocaleString('en'):n.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})),fK=n=>Math.round(n).toLocaleString('en')+' ៛';
+const fm=(n,c)=>n==null||isNaN(n)?'—':(c=='USD'?fU(n):fK(n)),cv=(n,c,r)=>c=='USD'?n*(r||RATE()):n/(r||RATE());
+const pp=(n,c,r)=>n==null||isNaN(n)?'—':fm(n,c)+'<small>≈ '+fm(cv(n,c,r),oc(c))+'</small>';
+const detCur=s=>{s=String(s||'');return /usd|\$|ដុល្លារ/i.test(s)?'USD':/khr|៛|រៀល/i.test(s)?'KHR':''};
+const ivR=v=>+v.rate>0?+v.rate:4000,ivPc=(x,v)=>x.pc||(v.cur=='$'?'USD':'KHR');
+const invT=v=>{const r=ivR(v),k=v.it.reduce((a,x)=>{const m2=x.qty*x.price;return a+(ivPc(x,v)=='USD'?m2*r:m2)},0);return{k:k,u:k/r,r:r}};
+const pair=(k,u)=>fK(k)+'<small>≈ '+fU(u)+'</small>',pairOf=a=>pair(a.reduce((x,v)=>x+invT(v).k,0),a.reduce((x,v)=>x+invT(v).u,0));
+const num=v=>{const x=parseFloat(String(v||'').replace(/[០-៩]/g,d=>'០១២៣៤៥៦៧៨៩'.indexOf(d)).replace(/[^0-9.]/g,''));return isNaN(x)?null:x};
+function toast(x){const o=$('#toast');o.textContent=x;o.style.display='block';setTimeout(()=>o.style.display='none',2500)}
+function ap(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-i]').forEach(x=>x.textContent=t(x.dataset.i));document.querySelectorAll('[data-p]').forEach(x=>x.placeholder=t(x.dataset.p));
+ $('#s_sheet').value=S.sheet;$('#s_shop').value=S.shop;$('#s_rate').value=RATE();$('#s_cloud').value=S.cloud||'';$('#cst').textContent=localStorage.cs?t('csl')+new Date(+localStorage.cs).toLocaleString():'';$('#s_ph').value=S.ph;qpv();$('#s_key').value=S.key;$('#s_model').value=S.model;$('#s_cur').value=S.cur;$('#lang').value=S.lang;
+ $('#syncb').style.display=(S.sheet||S.cloud)?'block':'none';P.forEach((p,i)=>p.i=i);$('#cnt').textContent=P.length;$('#demo').style.display=localStorage.p?'none':'block';
+ $('#syn').textContent=localStorage.t?t('synced')+new Date(+localStorage.t).toLocaleString():t('never');catG();catR();doSearch();dash();bd()}
+function show(id){if(id!='detail')back=id;document.querySelectorAll('.pg').forEach(x=>x.classList.toggle('on',x.id==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.n==id));scrollTo(0,0);if(id=='inv')rinv();if(id=='his')hl()}
+const fi=u=>{const x=(u||'').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*?id=)([\w-]+)/);return x?`https://drive.google.com/thumbnail?id=${x[1]}&sz=w500`:u};
+
+
+function det(i){const p=P[i];back=document.querySelector('.pg.on').id=='detail'?back:document.querySelector('.pg.on').id;
+ $('#dt').innerHTML=`<div class="big">${img(p)}</div><div class="box"><b style="font-size:20px">${e(p.name)}</b>${p.name2?'<br>'+e(p.name2):''}<div class="price">${p.price==null?'—':fm(p.price,pcOf(p))}</div>${p.price==null?'':`<div style="color:var(--mut)">≈ ${fm(cv(p.price,pcOf(p)),oc(pcOf(p)))}</div>`}<small>${t('price')} / ${e(p.unit)}</small>
+ ${p.wholesale!=null?`<div class="row"><span>${t('whole')}</span><b>${pp(p.wholesale,pcOf(p))}</b></div>`:''}<div class="row"><span>${t('code')}</span><b>${e(p.code)}</b></div><div class="row"><span>${t('unit')}</span><b>${e(p.unit)}</b></div>
+ <div class="row"><span>${t('stock')}</span><b style="color:${p.stock>0?'#15803d':'#b91c1c'}">${p.stock??'—'}</b></div>${p.cat?`<div class="row"><span>${t('cat')}</span><b>${e(p.cat)}</b></div>`:''}</div><div class="box k-ic"><label>${t('qty')} (${e(p.unit)})</label><input id="q_n" type="number" inputmode="decimal" min="0" step="any" value="1" oninput="qt(${i})"><div>${t('total')}: <b class="price" id="q_t" style="font-size:30px"></b></div><button class="btn" onclick="addInv(${i})">🧾 ${t('addinv')}</button></div>${back=='scan'&&lastScan?`<button class="btn g k-pw" onclick="sv(${i})">📸 ${t('savref')}</button>`:''}<button class="btn k-pw" onclick="edit(${i})">✏️ ${t('edit')}</button>`;
+ show('detail');qt(i);phs(i)}
+function hay(p){return(p.code+' '+p.name+' '+p.name2+' '+p.cat).toLowerCase()}
+function doSearch(){const q=$('#q').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const r=q.length?P.filter(p=>q.every(w=>hay(p).includes(w))).slice(0,50):P.slice(0,30);
+ $('#sr').innerHTML=r.map(p=>card(p,1)).join('')||`<div class="sp">${t('nores')}</div>`}
+let fc='';function chipsR(){const c=[...new Set(P.map(p=>p.cat).filter(Boolean))];
+ $('#chips').innerHTML=[`<button class="chip ${fc?'':'on'}" onclick="fc='';chipsR();listR()">${t('all')}</button>`,...c.map(x=>`<button class="chip ${fc==x?'on':''}" onclick="fc=this.textContent;chipsR();listR()">${e(x)}</button>`)].join('')}
+function listR(){$('#lr').innerHTML=P.filter(p=>!fc||p.cat==fc).slice(0,300).map(p=>card(p,1)).join('')}
+/* Google Sheets */
+function csv(s){const r=[];let w=[],c='',q=0;for(let i=0;i<s.length;i++){const h=s[i];if(q){if(h=='"'){if(s[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==','){w.push(c);c=''}else if(h=='\n'||h=='\r'){if(h=='\r'&&s[i+1]=='\n')i++;w.push(c);r.push(w);w=[];c=''}else c+=h}if(c||w.length){w.push(c);r.push(w)}return r}
+function norm(u){u=u.trim();if(/\/pub/.test(u))return u.includes('output=csv')?u:u.replace(/output=\w+/,'')+(u.includes('?')?'&':'?')+'output=csv';
+ const id=(u.match(/\/d\/([\w-]+)/)||[])[1],g=(u.match(/gid=(\d+)/)||[])[1];if(!id)throw 0;return`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv`+(g?'&gid='+g:'')}
+function ingest(tx){const R=csv(tx.replace(/^\ufeff/,'')),H=R[0].map(h=>h.toLowerCase().trim()),u=new Set();
+  const f=a=>{const i=H.findIndex((h,j)=>!u.has(j)&&a.some(x=>h.includes(x)));if(i>=0)u.add(i);return i};
+  const wh=f(['wholesale','ដុំ']),cu=f(['currency','រូបិយប័ណ្ណ']),co=f(['code','sku','កូដ','លេខ','ល.រ']),un=f(['unit','ឯកតា']),st=f(['stock','qty','quantity','ស្តុក','ចំនួន']),ic=f(['icon','emoji','តំណាង']),im=f(['image','photo','img','picture','រូប']),ca=f(['category','ប្រភេទ']),pr=f(['price','តម្លៃ','តំលៃ','រាយ']),n2=f(['name_km','name_en','khmer','english','ឈ្មោះខ្មែរ']),nm=f(['name','product','item','ឈ្មោះ','ទំនិញ']);
+  if(nm<0||pr<0)throw 0;const g=(w,i)=>i>=0?(w[i]||'').trim():'';
+  const n=R.slice(1).map((w,k)=>({code:g(w,co)||String(k+1),name:g(w,nm),name2:g(w,n2),unit:g(w,un),pc:(cu>=0?detCur(g(w,cu)):'')||detCur(g(w,pr))||detCur(g(w,wh))||'',price:num(g(w,pr)),wholesale:num(g(w,wh)),stock:num(g(w,st)),cat:g(w,ca),icon:g(w,ic),image:fi(g(w,im))})).filter(p=>p.name);
+  if(!n.length)throw 0;P=n;persist()}
+async function sync(){if(!S.sheet){toast(t('sheetnote'));return show('settings')}try{const r=await fetch(norm(S.sheet));if(!r.ok)throw 0;ingest(await r.text());toast(t('ok'))}catch(x){toast(t('err'))}}
+function save(){S={cloud:$('#s_cloud').value.trim(),theme:S.theme,rate:Math.max(1,Math.round(+$('#s_rate').value)||4000),addr:S.addr,shop:$('#s_shop').value.trim()||'ដេប៉ូប្រុសសុវណ្ណ',ph:$('#s_ph').value.trim(),lang:$('#lang').value,cur:$('#s_cur').value||'៛',model:$('#s_model').value.trim()||'gemini-2.5-flash',sheet:$('#s_sheet').value,key:$('#s_key').value.trim()};localStorage.s=JSON.stringify(S);ap();toast(t('saved'));if(S.cloud&&U&&can('ow'))api('set.save',{cfg:{shop:S.shop,phones:S.ph,gem:S.key,addr:S.addr||'',rate:S.rate||4000}});if(S.cloud&&!U)lgShow();else if(S.cloud)cs(1);else if(S.sheet)sync()}
+/* AI scan */
+const shrink=(f,m=640)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};i.src=typeof f=='string'?f:URL.createObjectURL(f)});
+const DB=new Promise((ok,no)=>{const r=indexedDB.open('ps',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>ok(r.result);r.onerror=no});
+const idb=(m,f)=>DB.then(d=>new Promise((ok,no)=>{const t=d.transaction('ph',m),q=f(t.objectStore('ph'));t.oncomplete=()=>ok(q.result);t.onerror=no}));
+const getPh=c=>idb('readonly',s=>s.get(c)).then(v=>v||[]).catch(()=>[]),setPh=(c,a)=>idb('readwrite',s=>a.length?s.put(a,c):s.delete(c));
+let lastScan='';
+async function rank(items,q){
+ const parts=[{text:'You compare photos for a hardware store. The first image is the QUERY item. After it come reference photos of known products, each labeled Product #N (some have several photos). Judge ONLY by visual appearance: shape, colour, packaging, size, printed logos. Return ONLY JSON {"matches":[{"id":N,"confidence":0.0-1.0}]} with up to 3 products that really look like the QUERY item; use an empty array if none do. Similar but not identical products get lower confidence. Be honest.'},{text:'QUERY:'},{inline_data:{mime_type:'image/jpeg',data:q.split(',')[1]}}];
+ items.forEach(x=>{parts.push({text:'Product #'+x.i+':'});x.im.forEach(d=>parts.push({inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}}))});
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${S.model}:generateContent?key=${S.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',temperature:.1}})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+ return JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g,'')).matches||[]}
+const scanH=async ev=>{const f=ev.target.files[0];if(!f)return;const R=$('#res'),pv=$('#prev');
+ const d=await shrink(f);lastScan=d;pv.src=d;pv.style.display='block';ev.target.value='';
+ if(!S.key){R.innerHTML=`<div class="warn">${t('nokey')}</div>`;return}
+ const refs=(await Promise.all(P.map(async p=>({i:p.i,im:await getPh(pk(p))})))).filter(x=>x.im.length);
+ if(!refs.length){R.innerHTML=`<div class="warn">${t('noref')}</div><button class="btn g" onclick="show('search')">🔍 ${t('searchm')}</button>`;return}
+ try{const G=[];let g=[],n=0,k=0;refs.forEach(x=>{if(n+x.im.length>36){G.push(g);g=[];n=0}g.push(x);n+=x.im.length});if(g.length)G.push(g);
+  const C={};
+  for(const grp of G){R.innerHTML=`<div class="sp">⏳ ${t('analyzing')} ${++k}/${G.length}</div>`;(await rank(grp,d)).forEach(m=>{const p=P[m.id];if(p)C[p.i]=Math.max(C[p.i]||0,+m.confidence||0)})}
+  let L=Object.entries(C).map(([i,c])=>({p:P[i],c})).sort((x,y)=>y.c-x.c).slice(0,6);
+  if(G.length>1&&L.length>1){const F={};(await rank(L.map(x=>refs.find(r=>r.i==x.p.i)),d)).forEach(m=>F[m.id]=+m.confidence||0);L=L.map(x=>({p:x.p,c:F[x.p.i]||0})).sort((x,y)=>y.c-x.c)}
+  L=L.filter(x=>x.c>.15);
+  const ok=L[0]&&L[0].c>=.85&&(!L[1]||L[0].c-L[1].c>=.3)&&!P.some(q=>q.i!=L[0].p.i&&q.name==L[0].p.name);
+  let h=P.length>refs.length?`<small>${t('nophoto')}${P.length-refs.length}</small>`:'';
+  if(!L.length)h+=`<div class="warn">${t('none')}</div><button class="btn g" onclick="show('search')">🔍 ${t('searchm')}</button>`;
+  else if(ok)h+=card(L[0].p,1,`${t('sure')} ${Math.round(L[0].c*100)}%`)+L.slice(1,4).map(x=>card(x.p,0,Math.round(x.c*100)+'%')).join('');
+  else h+=`<div class="warn">${t('unsure')}</div>`+L.map(x=>card(x.p,0,Math.round(x.c*100)+'%')).join('');
+  R.innerHTML=h}catch(x){R.innerHTML=`<div class="warn">${t('err')}<br><small>${e(x.message||x)}</small></div>`}};
+$('#cam').onchange=scanH;$('#gal').onchange=scanH;
+let ei=-1,tp=[];
+function persist(){P.forEach((p,i)=>p.i=i);localStorage.p=JSON.stringify(P);localStorage.t=Date.now();ap()}
+async function edit(i,dc){ei=i;const p=i>=0?P[i]:{cat:dc&&dc!='*'?dc:''};tp=i>=0?await getPh(pk(p)):[];const F=(id,l,v,x='')=>`<label>${l}</label><input id="${id}" value="${e(v)}" ${x}>`;
+ $('#ef').innerHTML=F('f_n',t('name'),p.name)+F('f_n2',t('name2'),p.name2)+F('f_ic',t('icon'),p.icon,'placeholder="🧱"')+'<div class="ic">'+EM.map(x=>`<button type="button" onclick="$('#f_ic').value='${x}'">${x}</button>`).join('')+'</div>'+F('f_c',t('code'),i>=0?p.code:'')+F('f_u',t('unit'),p.unit,'list="ul"')+'<datalist id="ul">'+['ដុំ','កេស','បាវ','គីឡូក្រាម','ម៉ែត្រ','ប្រអប់','បេ','តោន','ដើម','រ៉ូល'].map(x=>`<option value="${x}">`).join('')+'</datalist>'+'<label>'+t('pcur')+'</label><select id="f_pc" onchange="fxp()"><option value="KHR" '+(pcOf(p)=='KHR'?'selected':'')+'>៛ រៀល (KHR)</option><option value="USD" '+(pcOf(p)=='USD'?'selected':'')+'>$ ដុល្លារ (USD)</option></select>'+F('f_p',t('price'),p.price,'inputmode="decimal" oninput="fxp()"')+'<small id="f_x"></small>'+F('f_w',t('whole'),p.wholesale,'inputmode="decimal"')+F('f_s',t('stock'),p.stock,'inputmode="decimal"')+F('f_ct',t('cat'),p.cat,'list="cl"')+'<datalist id="cl">'+[...new Set(P.map(x=>x.cat).filter(Boolean))].map(x=>`<option value="${e(x)}">`).join('')+'</datalist>'+F('f_i',t('imgu'),p.image)
+ +`<label>${t('photos')}</label><div id="pt"></div><input type="file" id="pcam" accept="image/*" capture="environment" hidden><input type="file" id="pgal" accept="image/*" multiple hidden><button class="btn g" onclick="pcam.click()">📷 ${t('addph')}</button><button class="btn g" onclick="pgal.click()">🖼 ${t('upload')}</button>`
+ +`<button class="btn" onclick="sp()">💾 ${t('save')}</button>`+(i>=0?`<button class="btn g" style="color:#b91c1c;border-color:#b91c1c" onclick="dp()">🗑 ${t('del')}</button>`:'')+`<button class="btn g" onclick="show('list')">${t('cancel')}</button>`;
+ const pa=async ev=>{for(const f of ev.target.files){if(tp.length>=3)break;tp.push(await shrink(f,320))}ev.target.value='';pr()};$('#pcam').onchange=pa;$('#pgal').onchange=pa;pr();fxp();show('edit')}
+function pr(){$('#pt').innerHTML=tp.map((d,k)=>`<span style="display:inline-block;text-align:center;margin:0 8px 6px 0"><img src="${d}" style="width:72px;height:72px;object-fit:cover;border-radius:10px;border:3px solid ${k?'#e7e5e4':'#ea580c'}"><br><b onclick="mp(${k})" style="font-size:20px;padding:4px">${k?'☆':'⭐'}</b><b onclick="tp.splice(${k},1);pr()" style="font-size:20px;padding:4px">✕</b></span>`).join('')+`<br><small>${t('maxph')}</small>`}
+function mp(k){tp.unshift(tp.splice(k,1)[0]);pr()}
+function bigp(u){$('#dt .big').innerHTML=`<img src="${u}">`}
+function phs(i){getPh(pk(P[i])).then(a=>{if(!a.length||!$('#dt .big'))return;bigp(a[0]);if(a.length>1)$('#dt .big').insertAdjacentHTML('afterend','<div class="ps">'+a.map(d=>`<img src="${d}" onclick="bigp(this.src)">`).join('')+'</div>')})}
+async function fxp(){const v=$('#f_p').value,d=detCur(v);if(d)$('#f_pc').value=d;const c=$('#f_pc').value,n=num(v);$('#f_x').textContent=n==null?'':'≈ '+fm(cv(n,c),oc(c))}
+async function sp(){const n=$('#f_n').value.trim();if(!n)return toast(t('needname'));
+ const o={uid:ei>=0?pk(P[ei]):'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),u:Date.now(),name:n,name2:$('#f_n2').value.trim(),code:$('#f_c').value.trim()||(ei>=0&&P[ei].code)||'P'+Date.now().toString(36),icon:$('#f_ic').value.trim(),unit:$('#f_u').value.trim(),pc:detCur($('#f_p').value)||$('#f_pc').value,price:num($('#f_p').value),wholesale:num($('#f_w').value),stock:num($('#f_s').value),cat:$('#f_ct').value.trim(),image:fi($('#f_i').value.trim())};
+ await setPh(o.uid,tp);tp[0]?PH[o.uid]=tp[0]:delete PH[o.uid];
+ if(ei>=0)P[ei]=o;else P.push(o);const i=ei>=0?ei:P.length-1;persist();bg();show('list');det(i);toast(t('saved'))}
+async function dp(){if(!confirm(t('cd')))return;tb([pk(P[ei])]);await setPh(pk(P[ei]),[]);delete PH[pk(P[ei])];P.splice(ei,1);persist();bg();show('list')}
+async function clr(){if(!confirm(t('cc')))return;tb(P.map(pk));await idb('readwrite',s=>s.clear());PH={};CP={};P=[];persist();bg();toast(t('saved'))}
+async function sv(i){const c=pk(P[i]),a=await getPh(c);if(a.length>=3)a.shift();a.push(await shrink(lastScan,320));await setPh(c,a);PH[c]=a[0];P[i].u=Date.now();persist();bg();toast(t('savedref'))}
+const D=()=>JSON.parse(localStorage.d||'{"c":"","it":[]}'),sD=d=>{localStorage.d=JSON.stringify(d);bd()},IV=()=>JSON.parse(localStorage.iv||'[]');
+const dt=ts=>{const d=new Date(ts),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())};
+const nx=()=>'INV-'+String((+localStorage.n||0)+1).padStart(4,'0'),tot=a=>a.reduce((s,x)=>s+x.qty*x.price,0);
+let CV=null;
+function bd(){const n=D().it.length,b=$('#bd');b.textContent=n;b.style.display=n?'block':'none'}
+function cmo(){$('#cm').hidden=false}function cmc(){$('#cm').hidden=true}
+function goS(){show('search');$('#q').focus()}
+function qt(i){$('#q_t').innerHTML=pp((parseFloat($('#q_n').value)||0)*(P[i].price||0),pcOf(P[i]))}
+function addInv(i){const q=parseFloat($('#q_n').value);if(!(q>0))return toast(t('qty'));const p=P[i],d=D(),x=d.it.find(y=>y.k==pk(p)&&y.price==(p.price||0));
+ if(x)x.qty+=q;else d.it.push({k:pk(p),pc:pcOf(p),code:p.code,name:p.name,unit:p.unit,price:p.price||0,qty:q});sD(d);toast(t('added'));show('inv')}
+function tbl(it,ed,v){v=v||{rate:RATE(),cur:''};const T=invT({it:it,rate:v.rate,cur:v.cur}),n=ed?7:6;
+ return`<table class="tb"><tr><th>${t('no')}</th><th>${t('name')}</th><th>${t('qty')}</th><th>${t('unit')}</th><th>${t('uprice')}</th><th>${t('total')}</th>${ed?'<th></th>':''}</tr>`
+ +it.map((x,k)=>{const c=ivPc(x,v);return`<tr><td>${k+1}</td><td>${e(x.name)}</td><td>${ed?`<input type="number" inputmode="decimal" step="any" min="0" value="${x.qty}" onchange="uq(${k},this.value)">`:x.qty}</td><td>${e(x.unit)}</td><td>${fm(x.price,c)}</td><td>${fm(x.qty*x.price,c)}</td>${ed?`<td><button class="x" onclick="di(${k})">✕</button></td>`:''}</tr>`}).join('')
+ +`<tr class="gt"><td colspan="5">${t('gUSD')}</td><td>${fU(T.u)}</td>${ed?'<td></td>':''}</tr><tr class="gt"><td colspan="5">${t('gKHR')}</td><td>${fK(T.k)}</td>${ed?'<td></td>':''}</tr><tr><td colspan="${n}" style="text-align:right;color:var(--mut)">${t('ratel')}: $1 = ${fK(T.r)}</td></tr></table>`}
+function rinv(){const d=D();$('#iv_no').textContent=S.cloud?t('autono'):nx();$('#iv_dt').textContent=dt(Date.now());$('#iv_c').value=d.c;$('#iv_t').innerHTML=d.it.length?`<div class="tw">${tbl(d.it,1,{rate:RATE(),cur:''})}</div>`:`<div class="sp">${t('emptyinv')}</div>`}
+function uq(k,v){const d=D(),n=parseFloat(v);if(n>0)d.it[k].qty=n;sD(d);rinv()}
+function di(k){const d=D();d.it.splice(k,1);sD(d);rinv()}
+function cn(v){const d=D();d.c=v;sD(d)}
+function ci(){if(confirm(t('cic'))){sD({c:'',it:[]});rinv()}}
+function vd(){const d=D();return{no:S.cloud?'':nx(),ts:Date.now(),c:d.c,it:d.it,rate:RATE(),cur:'KHR',total:Math.round(invT({it:d.it,rate:RATE(),cur:'KHR'}).k)}}
+function si(){const d=D();if(!d.it.length)return toast(t('emptyinv'));const v=vd(),a=IV();localStorage.n=(+localStorage.n||0)+1;a.unshift(v);localStorage.iv=JSON.stringify(a);sD({c:'',it:[]});dash();toast(t('savedinv')+' → '+t('his'));vi(0)}
+function dv(){if(!CV||!confirm(t('cdi')))return;localStorage.iv=JSON.stringify(IV().filter(v=>v.no!=CV.no));dash();show('his')}
+function exi(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',R=['Invoice,Date,Customer,Product,Qty,Unit,Price,Currency,Line total,Rate,Invoice total USD,Invoice total KHR'];IV().forEach(v=>v.it.forEach(x=>R.push([v.no,dt(v.ts),v.c,x.name,x.qty,x.unit,x.price,ivPc(x,v),x.qty*x.price,ivR(v),invT(v).u.toFixed(2),Math.round(invT(v).k)].map(q).join(','))));const b=new Blob(['\ufeff'+R.join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='invoices.csv';a.click()}
+function vi(k){CV=IV()[k];$('#ivb').innerHTML=ih(CV);show('iv')}
+const phs2=()=>String(S.ph||'').split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);
+const png=(f,m=500)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/png'))};i.src=URL.createObjectURL(f)});
+const DQR='data:image/png;base64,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';
+const qrSrc=()=>localStorage.qr=='none'?'':(localStorage.qr||DQR);
+function qpv(){const s=qrSrc(),i=$('#qpv');i.src=s;i.style.display=s?'inline':'none'}
+function qrx(){localStorage.qr='none';qpv();toast(t('saved'))}
+function qrr(){localStorage.removeItem('qr');qpv();toast(t('saved'))}
+$('#qin').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;localStorage.qr=await png(f);qpv();toast(t('saved'))};
+const ih=v=>`<div class="inv box"><h1 class="sn">${e(S.shop)}</h1><div class="rw"><b>${t('invno')}: ${v.no||t('pend')}</b><span>${dt(v.ts)}</span></div><div>${t('cust')}: ${e(v.c)||'—'}</div><div class="tw">${tbl(v.it,0,v)}</div><div class="ft"><div class="ph">${phs2().map(x=>`📞 <b>${e(x)}</b>`).join('<br>')}</div>${qrSrc()?`<div class="qr"><img src="${qrSrc()}" alt="QR"><small>${t('qrcap')}</small></div>`:''}</div></div>`;
+function prt(v,p){if(!v.it.length)return toast(t('emptyinv'));$('#pa').innerHTML=ih(v);if(p)toast(t('pdftip'));setTimeout(()=>print(),p?1200:100)}
+function hl(){const q=($('#hs').value||'').toLowerCase(),A=IV().map((v,k)=>[v,k]).filter(([v])=>(v.no+' '+(v.c||'')+' '+dt(v.ts)).toLowerCase().includes(q));$('#hr').innerHTML=(A.length?`<div class="box"><b>${A.length} ${t('ninv')}</b> · ${pairOf(A.map(z=>z[0]))}</div>`:'')+A.map(([v,k])=>`<button class="cd" onclick="vi(${k})"><div class="in"><b>${v.no}</b><small>${dt(v.ts)} · ${e(v.c)||'—'} · ${v.it.length}</small></div><span class="pr">${pair(invT(v).k,invT(v).u)}</span></button>`).join('')||`<div class="sp">${t('nohis')}</div>`}
+function dash(){const a=IV(),td=new Date().toDateString(),s=pairOf(a),d0=pairOf(a.filter(v=>new Date(v.ts).toDateString()==td));
+ $('#dash').innerHTML=[[P.length,t('items'),'list'],[a.length,t('ninv'),'his'],[d0,t('today'),'his'],[s,t('allsales'),'his']].map(([v,l,g])=>`<div class="kp" onclick="show('${g}')"><b>${v}</b><small>${l}</small></div>`).join('')}
+async function invImg(v){try{await document.fonts.load('36px Moul',S.shop)}catch(x){}
+ const q=qrSrc(),qi=q?await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=q}):null,ph=phs2();
+ return new Promise(r=>{const W=720,rh=44,it=v.it,top=155,fy=top+(it.length+3)*rh+34,H=fy+(qi?205:ph.length*38+20),c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d'),F='"Noto Sans Khmer",system-ui,sans-serif',FM='Moul,"Noto Serif Khmer",serif';
+ const tx=(s,w)=>{s=String(s);while(x.measureText(s).width>w&&s.length>1)s=s.slice(0,-1);return s};
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ x.textAlign='center';x.fillStyle='#1f3a6e';let fs=38;x.font=fs+'px '+FM;while(x.measureText(S.shop).width>W-40&&fs>16){fs-=2;x.font=fs+'px '+FM}x.fillText(S.shop,W/2,62);x.textAlign='left';
+ x.fillStyle='#1c1917';x.font='22px '+F;x.fillText((v.no||t('pend'))+'   '+dt(v.ts),24,104);x.fillText(tx(t('cust')+': '+(v.c||'—'),670),24,138);
+ const row=(y,a,bold,bg)=>{if(bg){x.fillStyle=bg;x.fillRect(16,y,W-32,rh)}x.fillStyle='#1c1917';x.font=(bold?'bold ':'')+(bold?'19px ':'20px ')+F;const b=y+30;x.textAlign='left';x.fillText(a[0],24,b);x.fillText(tx(a[1],225),64,b);x.fillText(tx(a[3],90),357,b);x.textAlign='right';x.fillText(a[2],345,b);x.fillText(a[4],565,b);x.fillText(a[5],700,b);x.textAlign='left';x.strokeStyle='#e7e5e4';x.beginPath();x.moveTo(16,y+rh);x.lineTo(W-16,y+rh);x.stroke()};
+ let y=top;row(y,['#',t('name'),t('qty'),t('unit'),t('uprice'),t('total')],1,'#ffedd5');it.forEach((p,k)=>{y+=rh;row(y,[k+1,p.name,p.qty,p.unit,fm(p.price,ivPc(p,v)),fm(p.qty*p.price,ivPc(p,v))])});const T=invT(v);y+=rh;row(y,['',t('gUSD'),'','','',fU(T.u)],1,'#fff7ed');y+=rh;row(y,['',t('gKHR'),'','','',fK(T.k)],1,'#fff7ed');x.font='18px '+F;x.fillStyle='#78716c';x.textAlign='left';x.fillText(t('ratel')+': $1 = '+fK(T.r),24,y+rh+22);
+ x.fillStyle='#1c1917';x.font='bold 24px '+F;x.textAlign='left';ph.forEach((p,k)=>x.fillText('📞 '+p,24,fy+36+k*38));
+ if(qi){x.imageSmoothingEnabled=false;x.drawImage(qi,W-24-170,fy,170,170);x.imageSmoothingEnabled=true;x.font='18px '+F;x.textAlign='center';x.fillStyle='#78716c';x.fillText(t('qrcap'),W-24-85,fy+194)}
+ c.toBlob(r,'image/png')})}
+async function sh(v){if(!v.it.length)return toast(t('emptyinv'));const b=await invImg(v),f=new File([b],(v.no||'invoice')+'.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:v.no});return}catch(x){if(x.name=='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(v.no||'invoice')+'.png';a.click();toast(t('savedimg'))}
+let PH={},CP={},CL=[],CK='*';
+const hs2=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)},pk=p=>p.uid||'k'+hs2(p.code+'|'+p.name+'|'+p.unit);
+const EM=['🧱','🏗️','🔩','🚰','🎨','⚡','⏳','🪨','🪵','🚪','🔲','💡','🔨','🧰','🪣','🪜','📦'];
+const K=[[/cement|ស៊ីម៉ង់/i,'🏗️'],[/steel|iron|rebar|ដែក/i,'🔩'],[/pipe|pvc|ទុយោ|បំពង់/i,'🚰'],[/paint|ថ្នាំ/i,'🎨'],[/wire|cable|electric|ខ្សែ|ភ្លើង/i,'⚡'],[/sand|ខ្សាច់/i,'⏳'],[/stone|gravel|ថ្ម|ក្រួស/i,'🪨'],[/brick|ឥដ្ឋ/i,'🧱'],[/wood|ឈើ|ក្តារ/i,'🪵'],[/door|ទ្វារ/i,'🚪'],[/tile|ក្បឿង|ក្រឡា/i,'🔲'],[/bulb|light|អំពូល/i,'💡'],[/hammer|tool|ញញួរ|ឧបករណ៍/i,'🔨']];
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const ic=p=>{if(p.icon)return p.icon;const n=p.name+' '+(p.name2||'')+' '+(p.cat||'');for(const[r,x]of K)if(r.test(n))return x;return[...String(p.name).trim()][0]||'📦'};
+const lab0=p=>{const n=String(p.name),k=(n.match(/[\d០-៩]+(?:[.,][\d០-៩]+)?(?:\s*[x×*]\s*[\d០-៩]+(?:[.,][\d០-៩]+)?)*\s*(?:mm|cm|kg|ml|inch|មម|សម|គីឡូ|លី|m|l)?/gi)||[]).map(x=>x.trim());return k.length?[...new Set(k)].slice(0,2).join(' '):(n.trim().split(/\s+/).pop()||'').slice(0,10)};
+const hs=p=>{const h=hue(p.name+p.code);return`background:hsl(${h} 70% 88%);color:hsl(${h} 55% 28%)`};
+const av=p=>`<span class="av" style="${hs(p)}"><i>${e(ic(p))}</i><b>${e(lab0(p))}</b>${p.unit?`<em>${e(p.unit)}</em>`:''}</span>`;
+const avc=p=>`<span class="av" style="${hs(p)}"><i style="font-size:2.6em">${e(ic(p))}</i></span>`;
+function avEl(i){const d=document.createElement('div');d.innerHTML=av(P[i]);return d.firstChild}
+const img=p=>{const u=p.image||PH[pk(p)];return u?`<img loading="lazy" src="${e(u)}" onerror="this.replaceWith(avEl(${p.i}))">`:av(p)};
+const card=(p,pr,c)=>`<button class="cd" onclick="det(${p.i})"><div class="th">${img(p)}</div><div class="in"><b>${e(p.name)}</b><small>${e(p.code)}${p.unit?' · '+e(p.unit):''}${p.name2?' · '+e(p.name2):''}</small>${p.stock!=null?`<small>${t('stock')}: ${p.stock}</small>`:''}${c?`<em>${c}</em>`:''}</div>${pr?`<span class="pr">${pp(p.price,pcOf(p))}</span><span class="qa k-ic" onclick="event.stopPropagation();qa(${p.i})">🛒</span>`:''}</button>`;
+function qa(i){const p=P[i],d=D(),x=d.it.find(y=>y.k==pk(p)&&y.price==(p.price||0));if(x)x.qty+=1;else d.it.push({k:pk(p),pc:pcOf(p),code:p.code,name:p.name,unit:p.unit,price:p.price||0,qty:1});sD(d);toast(t('added')+' ('+d.it.length+')')}
+function catG(){const ks=[...new Set(P.map(p=>p.cat||''))].sort();CL=[{k:'*',n:t('allitems')},...ks.map(k=>({k,n:k||t('other')}))];
+ $('#cg').innerHTML=CL.map((c,j)=>{const ps=c.k=='*'?P:P.filter(p=>(p.cat||'')==c.k),u=CP[c.k]||ps.map(p=>p.image||PH[pk(p)]).find(Boolean);return`<button class="ct" onclick="openCat(${j})"><div class="ci">${u?`<img src="${e(u)}" onerror="this.outerHTML='📦'">`:(ps[0]&&c.k!='*'?avc(ps[0]):'📦')}</div><b>${e(c.n)}</b><small>${ps.length} ${t('items')}</small></button>`}).join('')}
+function catR(){const ps=CK=='*'?P:P.filter(p=>(p.cat||'')==CK);let h=`<button class="btn g" onclick="show('list')">← ${t('back')}</button>`;
+ if(CK&&CK!='*')h+=`<button class="btn g k-pw" onclick="ccam.click()">🖼 ${t('cover')}</button>`;
+ if(CK=='*'){const g={};ps.forEach(p=>(g[p.cat||'']=g[p.cat||'']||[]).push(p));Object.keys(g).sort().forEach(k=>h+=`<div class="sh">${e(k||t('other'))}</div>`+g[k].map(p=>card(p,1)).join(''))}
+ else h+=`<div class="sh">${e(CK||t('other'))}</div>`+ps.map(p=>card(p,1)).join('');$('#cr').innerHTML=h}
+function openCat(j){CK=CL[j].k;catR();show('cat')}
+$('#ccam').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f||!CK||CK=='*')return;const d=await shrink(f,480);await setPh('cat:'+CK,[d]);CP[CK]=d;catG();toast(t('saved'))};
+async function loadPH(){if(!localStorage.mig){for(const p of P){const a=await getPh(pk(p));if(!a.length){const o=await getPh(p.code);if(o.length)await setPh(pk(p),o)}}localStorage.mig='1'}for(const p of P){const a=await getPh(pk(p));if(a[0])PH[pk(p)]=a[0]}for(const c of new Set(P.map(p=>p.cat||'')))if(c){const a=await getPh('cat:'+c);if(a[0])CP[c]=a[0]}catG();catR();doSearch()}
+let CSY=false,CSA=false,bgT;
+const num2=v=>v===''||v==null||isNaN(+v)?null:+v,bg=()=>{if(S.cloud){clearTimeout(bgT);bgT=setTimeout(()=>cs(),800)}},tb=ids=>{const d=JSON.parse(localStorage.dl||'[]'),u=Date.now();ids.forEach(i=>d.push({uid:i,u}));localStorage.dl=JSON.stringify(d)};
+const fp=r=>({uid:String(r.uid),code:String(r.code),name:String(r.name),name2:String(r.name2||''),unit:String(r.unit||''),price:num2(r.price),wholesale:num2(r.wholesale),stock:num2(r.stock),cat:String(r.cat||''),icon:String(r.icon||''),image:String(r.image||''),pc:String(r.pc||''),u:+r.u||0});
+const sp2=p=>({uid:p.uid,code:p.code,name:p.name,name2:p.name2||'',unit:p.unit||'',price:p.price,wholesale:p.wholesale,stock:p.stock,cat:p.cat||'',icon:p.icon||'',image:p.image||'',pc:p.pc||'',u:p.u,del:0});
+const syncAll=()=>S.cloud?cs(1):sync();
+async function cs_old(manual){if(!S.cloud)return;if(!navigator.onLine){manual&&toast(t('offline'));return}if(CSY){CSA=true;return}CSY=true;
+ try{P=P.filter(p=>!p.demo);const K=encodeURIComponent(S.ckey||''),B=S.cloud,seen=new Set();
+  for(const p of P){let id=pk(p);if(seen.has(id)){const n=id+'x'+Math.random().toString(36).slice(2,5);await setPh(n,await getPh(id));id=n}p.uid=id;seen.add(id)}
+  const j=await(await fetch(B+'?key='+K+'&action=pull')).json();if(j.error)throw new Error(j.error);
+  const SP={},need=[],push=new Set(),dl=JSON.parse(localStorage.dl||'[]');(j.products||[]).forEach(x=>SP[String(x.uid)]=x);
+  for(const x of j.products||[]){const id=String(x.uid),k=P.findIndex(p=>p.uid==id),l=k>=0?P[k]:null,xu=+x.u||0;
+   if(+x.del==1){if(l&&(l.u||0)<=xu){await setPh(id,[]);delete PH[id];P.splice(k,1)}continue}
+   if(!l){P.push(fp(x));need.push(id)}else if(xu>(l.u||0)){Object.assign(l,fp(x));need.push(id)}else if(xu<(l.u||0))push.add(id)}
+  P.forEach(p=>{if(!SP[p.uid])push.add(p.uid)});
+  for(let i=0;i<need.length;i+=12){const ids=need.slice(i,i+12),pr=await(await fetch(B+'?key='+K+'&action=photos&uids='+ids.map(encodeURIComponent).join(','))).json();
+   for(const id of ids){const a=(pr.photos||{})[id]||[];await setPh(id,a);a[0]?PH[id]=a[0]:delete PH[id]}}
+  const arr=[...push].map(id=>P.find(p=>p.uid==id)).filter(Boolean);arr.forEach(p=>{if(!p.u)p.u=Date.now()});
+  const post=async b=>{const r=await(await fetch(B,{method:'POST',body:JSON.stringify({key:S.ckey,...b})})).json();if(r.error)throw new Error(r.error)};
+  for(let i=0;i<arr.length;i+=6){const ch=arr.slice(i,i+6),ph={};for(const p of ch)ph[p.uid]=await getPh(p.uid);await post({products:ch.map(sp2),photos:ph})}
+  const tm=dl.filter(d=>{const x=SP[d.uid];return!x||(+x.u||0)<d.u}).map(d=>({uid:d.uid,code:'',name:'',u:d.u,del:1}));if(tm.length)await post({products:tm});
+  localStorage.dl='[]';localStorage.cs=Date.now();persist();manual&&toast(t('cdone'))}
+ catch(x){manual&&toast(t('err')+': '+(x.message||x))}
+ CSY=false;if(CSA){CSA=false;cs()}}
+const cfgLink_old=()=>location.origin+location.pathname+'#cfg='+btoa(unescape(encodeURIComponent(JSON.stringify({c:S.cloud,k:S.ckey,g:S.key,s:S.shop,p:S.ph,r:S.cur}))));
+async function shareCfg_old(){if(!S.cloud)return toast(t('needcloud'));const u=cfgLink();if(navigator.share){try{await navigator.share({title:'Price Scanner',text:t('cfgtxt'),url:u});return}catch(x){if(x.name=='AbortError')return}}try{await navigator.clipboard.writeText(u);toast(t('copied'))}catch(x){prompt('',u)}}
+function applyCfg_old(s){try{const c=JSON.parse(decodeURIComponent(escape(atob(String(s).split('cfg=').pop().trim()))));S={...S,cloud:c.c||'',ckey:c.k||'',key:c.g||S.key,shop:c.s||S.shop,ph:c.p||S.ph,cur:c.r||S.cur};localStorage.s=JSON.stringify(S);history.replaceState(null,'',location.pathname);ap();toast(t('cfgok'));cs(1)}catch(x){toast(t('err'))}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.cloud)cs()});
+let U=JSON.parse(localStorage.u||'null'),LG='l',UL=[],CIY=false;
+const can=p=>{if(!S.cloud)return true;if(!U)return false;const r=U.role,pm=U.perms||[];switch(p){case 'pw':return r=='OWNER'||r=='ADMIN';case 'ic':return r!='VIEWER';case 'iv':return r!='VIEWER'||pm.includes('inv_view');case 'ow':return r=='OWNER';case 'bk':return r=='OWNER'||(r=='ADMIN'&&pm.includes('backup'));case 'um':return r=='OWNER'||(r=='ADMIN'&&pm.includes('users'));case 'id':return r=='OWNER'||(r=='ADMIN'&&pm.includes('inv_manage'))}return false};
+function roleUI(){['pw','ic','iv','ow','id'].forEach(k=>document.body.classList.toggle('c-'+k,!!can(k)))}
+const ss=x=>{$('#ss').textContent=x};
+function thApply(){document.body.classList.toggle('dark',S.theme=='dark');document.querySelector('meta[name=theme-color]').content='#000000'}
+function th(){S.theme=S.theme=='dark'?'light':'dark';localStorage.s=JSON.stringify(S);thApply()}
+const errT=c=>({login:t('e_login'),weak:t('e_weak'),forbidden:t('e_forb'),key:t('e_key'),locked:t('e_lock'),net:t('offline'),auth:t('e_auth'),exists:t('e_exist'),name:t('e_name'),file:t('e_file')}[c]||(t('err')+': '+c));
+async function api(a,b){let j;try{const r=await fetch(S.cloud,{method:'POST',body:JSON.stringify({a,t:localStorage.tk||'',...b})});j=await r.json()}catch(x){return{error:'net'}}if(j.error=='auth'&&U)lo(0);return j}
+function gc(c){S.rate=c.rate||S.rate;if(c.shop)S.shop=c.shop;if(c.phones)S.ph=c.phones;if(c.addr)S.addr=c.addr;if(c.gem!==undefined)S.key=c.gem;localStorage.s=JSON.stringify(S)}
+function ev2(id){const i=$('#'+id);i.type=i.type=='password'?'text':'password'}
+function offc(){S.cloud0=S.cloud;S.cloud='';localStorage.s=JSON.stringify(S)}
+function boot(){thApply();if(S.cloud&&localStorage.tk&&U){$('#lgn').style.display='none';roleUI();ss(IV().some(v=>v.st=='p')?'⏳':'✅');cs();ci2();return}if(S.cloud){offc();ap()}$('#lgn').style.display='none';roleUI()}
+function cloudIn(){if(!S.cloud&&S.cloud0){S.cloud=S.cloud0;localStorage.s=JSON.stringify(S)}lgShow()}
+function lgSkip(){if(S.cloud&&!U)offc();$('#lgn').style.display='none';roleUI();ap()}
+function lgC(){S.cloud=$('#lg_c').value.trim();localStorage.s=JSON.stringify(S);if(S.cloud)lgShow()}
+async function lgShow(){roleUI();$('#lgn').style.display='flex';$('#lg_c').value=S.cloud;$('#lg_m').textContent='';const st=await api('status'),su=st.hasUsers===false;LG=su?'s':'l';$('#lg_sw').style.display=$('#lg_pw2').style.display=su?'block':'none';$('#lg_t').textContent=su?t('setup'):t('login');$('#lg_go').textContent=su?t('mkowner'):t('login');if(st.error)$('#lg_m').textContent=errT(st.error)}
+async function lgGo(){const c=$('#lg_c').value.trim();if(c!=S.cloud){S.cloud=c;localStorage.s=JSON.stringify(S)}if(!c)return;const u=$('#lg_u').value.trim(),p=$('#lg_p').value;let j;
+ if(LG=='s'){if(p!=$('#lg_p2').value)return $('#lg_m').textContent=t('e_match');j=await api('setup',{key:$('#lg_k').value,username:u,name:$('#lg_n').value,password:p})}else j=await api('login',{username:u,password:p});
+ if(j.error){$('#lg_m').textContent=errT(j.error);return}
+ const prev=localStorage.lu;localStorage.tk=j.token;U=j.user;localStorage.u=JSON.stringify(U);localStorage.lu=U.username;
+ if(prev&&prev!=U.username)localStorage.iv=JSON.stringify(IV().filter(v=>v.st=='p'&&v.by==U.username));
+ if(LG=='s')await api('set.save',{cfg:{shop:S.shop,phones:S.ph,gem:S.key,addr:S.addr||'',rate:S.rate||4000}});else gc(j.cfg);
+ $('#lgn').style.display='none';$('#lg_p').value='';roleUI();ap();cs(1);ci2()}
+async function lo(m){if(m){if(IV().some(v=>v.st=='p')&&!confirm(t('pendlo')))return;await api('logout')}localStorage.removeItem('tk');localStorage.removeItem('u');U=null;ss('');offc();$('#lgn').style.display='none';roleUI();ap();toast(t('lout'))}
+function mn(){const m=$('#mn');if(!m.hidden){m.hidden=true;return}const it=[['👤',t('prof'),"go('pf')",1],['👥',t('um'),"go('um')",can('um')&&S.cloud],['💾',t('bk'),"go('bk')",can('bk')&&S.cloud],['🔐',t('sec'),"go('sc')",can('ow')&&S.cloud],['📜',t('logs'),"go('lg')",can('ow')&&S.cloud],[S.theme=='dark'?'☀️':'🌙',S.theme=='dark'?t('light'):t('dark'),'th()',1],['☁️',t('cloudin'),'cloudIn()',!U],['🚪',t('logout'),'lo(1)',!!U]];
+ m.innerHTML=it.filter(x=>x[3]).map(x=>`<button onclick="mn();${x[2]}">${x[0]} ${x[1]}</button>`).join('');m.hidden=false}
+function go(id){show(id);({pf:rpf,um:rum,bk:rbk,sc:rsc,lg:rlg})[id]()}
+function rpf(){$('#pfv').innerHTML=`<div class="box"><b>${e(U?U.name:'')}</b><br><small>${e(U?U.username:'')} · ${U?U.role:''}</small><br><small>${U&&U.perms.length?e(U.perms.join(', ')):''}</small></div>`+(S.cloud&&U?`<label>${t('oldpw')}</label><input id="pf_o" type="password"><label>${t('newpw')}</label><input id="pf_n" type="password"><button class="btn" onclick="chpw()">🔑 ${t('chpw')}</button>`:'')+`<div class="box"><small>${t('csl')}${localStorage.cs?new Date(+localStorage.cs).toLocaleString():'—'}</small></div>`}
+async function chpw(){const j=await api('passwd',{old:$('#pf_o').value,pw:$('#pf_n').value});toast(j.ok?t('saved'):errT(j.error));if(j.ok){$('#pf_o').value=$('#pf_n').value=''}}
+async function rum(){$('#umv').innerHTML='…';const j=await api('users.list');if(j.error)return $('#umv').innerHTML=`<div class="warn">${errT(j.error)}</div>`;UL=j.users;uml()}
+function uml(){$('#umv').innerHTML=`<button class="btn" onclick="ue('')">➕ ${t('adduser')}</button>`+UL.map(x=>`<button class="cd" onclick="ue('${e(x.username)}')"><div class="in"><b>${e(x.name)}</b><small>${e(x.username)} · ${x.role}${x.active?'':' · ⛔'}</small></div></button>`).join('')}
+function ue(un){const x=UL.find(y=>y.username==un)||{username:'',name:'',role:'MEMBER',perms:[],active:1},ow=U.role=='OWNER',ed=!!un,lk=x.role=='OWNER'||(!ow&&x.role=='ADMIN');
+ const PM=[['inv_view',t('p_view')],['inv_all',t('p_all')],['inv_manage',t('p_manage'),1],['backup',t('p_backup'),1],['users',t('p_users'),1]];
+ $('#umv').innerHTML=`<label>${t('uname')}</label><input id="u_u" value="${e(x.username)}" ${ed?'disabled':''}><label>${t('fullname')}</label><input id="u_n" value="${e(x.name)}"><label>${t('role')}</label><select id="u_r">${['ADMIN','MEMBER','VIEWER'].filter(r=>ow||r!='ADMIN').map(r=>`<option ${x.role==r?'selected':''}>${r}</option>`).join('')}</select><label>${t('pass')}${ed?' ('+t('keep')+')':''}</label><input id="u_p" type="password">
+ <div class="box">${PM.filter(p=>ow||!p[2]).map(p=>`<label style="display:block"><input type="checkbox" style="width:auto;margin:0 8px 0 0" class="u_pm" value="${p[0]}" ${x.perms.includes(p[0])?'checked':''}> ${p[1]}</label>`).join('')}<label style="display:block"><input type="checkbox" id="u_a" style="width:auto;margin:0 8px 0 0" ${x.active?'checked':''}> ${t('active')}</label></div>
+ ${lk?'':`<button class="btn" onclick="us()">💾 ${t('save')}</button>`}${ed&&!lk?`<button class="btn g" style="color:#dc2626" onclick="ud('${e(x.username)}')">🗑 ${t('deluser')}</button>`:''}<button class="btn g" onclick="rum()">${t('cancel')}</button>`}
+async function us(){const j=await api('users.save',{username:$('#u_u').value,name:$('#u_n').value,role:$('#u_r').value,password:$('#u_p').value,perms:[...document.querySelectorAll('.u_pm:checked')].map(x=>x.value),active:$('#u_a').checked});if(j.error)return toast(errT(j.error));toast(t('saved'));rum()}
+async function ud(un){if(!confirm(t('cdu')))return;const j=await api('users.del',{username:un});if(j.error)return toast(errT(j.error));rum()}
+function rbk(){$('#bkv').innerHTML=S.cloud?`<div class="warn">${t('bknote')}</div><button class="btn" onclick="bkNow()">⬇️ ${t('bknow')}</button><input type="file" id="bkf" accept=".json,application/json" hidden><button class="btn g" onclick="bkf.click()">⬆️ ${t('restore')}</button>`:`<div class="warn">${t('needcl')}</div>`;if(S.cloud)$('#bkf').onchange=bkRes}
+async function bkNow(){const j=await api('backup');if(j.error)return toast(errT(j.error));const b=new Blob([JSON.stringify(j.data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pricescanner-backup-'+dt(Date.now()).replace(/[: ]/g,'-')+'.json';a.click();localStorage.lb=Date.now();toast(t('saved'))}
+async function bkRes(ev){const f=ev.target.files[0];ev.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){return toast(t('e_file'))}if(!confirm(t('rsconf')+'\n'+(d.products||[]).length+' / '+(d.invoices||[]).length))return;const j=await api('restore',{data:d});if(j.error)return toast(errT(j.error));toast(t('restored'));await cs(1);ci2()}
+function rsc(){$('#scv').innerHTML=!S.cloud?`<div class="warn">${t('needcl')}</div>`:`<div class="box"><b>${t('delpw')}</b><label>${t('oldpw')}</label><input id="sc_o" type="password"><label>${t('newpw')}</label><input id="sc_n" type="password"><button class="btn" onclick="setDp()">🔑 ${t('save')}</button></div>
+ <div class="box" style="border-color:#dc2626"><b style="color:#dc2626">⚠️ ${t('wipe')}</b><div class="warn">${t('wipewarn')}</div><button class="btn g" onclick="bkNow()">⬇️ ${t('bknow')}</button><label>${t('delpw')}</label><div style="position:relative"><input id="sc_p" type="password"><b onclick="ev2('sc_p')" style="position:absolute;right:12px;top:18px;font-size:20px">👁</b></div><button class="btn" style="background:#dc2626" onclick="wipeGo()">🗑 ${t('wipecf')}</button><button class="btn g" onclick="show('home')">${t('cancel')}</button></div>`}
+async function setDp(){const j=await api('delpw.set',{old:$('#sc_o').value,pw:$('#sc_n').value});toast(j.ok?t('saved'):errT(j.error))}
+async function wipeGo(){const p=$('#sc_p').value;if(!p)return toast(t('e_pw'));if(!confirm(t('wipewarn')))return;const j=await api('wipe',{password:p});if(j.error)return toast(j.error=='login'?t('e_pw'):errT(j.error));$('#sc_p').value='';toast(t('wiped'));await cs(1)}
+async function rlg(){$('#lgv').innerHTML='…';const j=await api('logs');$('#lgv').innerHTML=j.error?`<div class="warn">${errT(j.error)}</div>`:j.logs.map(l=>`<div class="box"><b>${e(l.act)}</b> · ${e(l.user)}<br><small>${dt(+l.ts)} ${e(l.info)}</small></div>`).join('')||`<div class="sp">${t('nohis')}</div>`}
+async function cs(manual){if(!S.cloud||!U)return;if(!navigator.onLine){manual&&toast(t('offline'));return}if(CSY){CSA=true;return}CSY=true;ss('🔄');
+ try{const me=await api('me');if(me.error)throw new Error(me.error);U=me.user;localStorage.u=JSON.stringify(U);gc(me.cfg);roleUI();
+  if(localStorage.ep&&localStorage.ep!=me.epoch){P=[];PH={};await idb('readwrite',s=>s.clear());localStorage.dl='[]';localStorage.iv=JSON.stringify(IV().filter(v=>v.st=='p'));localStorage.isn='0'}localStorage.ep=me.epoch;
+  P=P.filter(p=>!p.demo);const seen=new Set(),W=can('pw');
+  for(const p of P){let id=pk(p);if(seen.has(id)){const n=id+'x'+Math.random().toString(36).slice(2,5);await setPh(n,await getPh(id));id=n}p.uid=id;seen.add(id)}
+  const j=await api('pull');if(j.error)throw new Error(j.error);
+  const SP={},need=[],push=new Set(),dl=JSON.parse(localStorage.dl||'[]');(j.products||[]).forEach(x=>SP[String(x.uid)]=x);
+  for(const x of j.products||[]){const id=String(x.uid),k=P.findIndex(p=>p.uid==id),l=k>=0?P[k]:null,xu=+x.u||0,lu=W&&l?(l.u||0):0;
+   if(+x.del==1){if(l&&lu<=xu){await setPh(id,[]);delete PH[id];P.splice(k,1)}continue}
+   if(!l){P.push(fp(x));need.push(id)}else if(xu>lu){Object.assign(l,fp(x));need.push(id)}else if(xu<lu)push.add(id)}
+  if(W)P.forEach(p=>{if(!SP[p.uid])push.add(p.uid)});else P=P.filter(p=>SP[p.uid]);
+  for(let i=0;i<need.length;i+=12){const ids=need.slice(i,i+12),pr=await api('photos',{uids:ids});if(pr.error)throw new Error(pr.error);
+   for(const id of ids){const a=(pr.photos||{})[id]||[];await setPh(id,a);a[0]?PH[id]=a[0]:delete PH[id]}}
+  if(W){const arr=[...push].map(id=>P.find(p=>p.uid==id)).filter(Boolean);arr.forEach(p=>{if(!p.u)p.u=Date.now()});
+   const post=async b=>{const r=await api('push',b);if(r.error)throw new Error(r.error)};
+   for(let i=0;i<arr.length;i+=6){const ch=arr.slice(i,i+6),ph={};for(const p of ch)ph[p.uid]=await getPh(p.uid);await post({products:ch.map(sp2),photos:ph})}
+   const tm=dl.filter(d=>{const x=SP[d.uid];return!x||(+x.u||0)<d.u}).map(d=>({uid:d.uid,code:'',name:'',u:d.u,del:1}));if(tm.length)await post({products:tm});localStorage.dl='[]'}
+  localStorage.cs=Date.now();persist();manual&&toast(t('cdone'));ss(IV().some(v=>v.st=='p')?'⏳':'✅')}
+ catch(x){ss('⏳');manual&&toast(t('err')+': '+(x.message||x))}
+ CSY=false;if(CSA){CSA=false;cs()}else ci2()}
+async function ci2(){if(!S.cloud||!U||CIY||!navigator.onLine)return;CIY=true;
+ try{let a=IV(),ch=false;a.forEach(v=>{if(!v.uid){v.uid='l'+hs2(String(v.no)+v.ts);v.st='p';v.legacy=1;ch=true}});
+  for(const v of a.filter(x=>x.st=='p')){const j=await api('inv.create',{inv:{uid:v.uid,ts:v.ts,c:v.c,it:v.it,total:v.total,cur:v.cur,rate:v.rate,no:v.legacy?v.no:'',legacy:v.legacy?1:0}});if(j.error){if(j.error=='forbidden')continue;throw new Error(j.error)}Object.assign(v,j.inv,{st:'s'});delete v.legacy;ch=true}
+  const j=await api('inv.pull',{since:+localStorage.isn||0});if(j.error&&j.error!='forbidden')throw new Error(j.error);
+  if(j.invoices){const m=new Map(a.map(v=>[v.uid,v]));j.invoices.forEach(x=>{if(+x.del)m.delete(x.uid);else m.set(x.uid,{...x,st:'s'})});a=[...m.values()];localStorage.isn=j.time;ch=true}
+  if(ch){a.sort((x,y)=>y.ts-x.ts);localStorage.iv=JSON.stringify(a)}ss(a.some(v=>v.st=='p')?'⏳':'✅')}catch(x){ss('⏳')}
+ CIY=false;dash();hl()}
+function si(){const d=D();if(!d.it.length)return toast(t('emptyinv'));const a=IV(),lo2=!S.cloud,v={uid:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),no:lo2?nx():'',ts:Date.now(),c:d.c,it:d.it,total:Math.round(invT({it:d.it,rate:RATE(),cur:'KHR'}).k),cur:'KHR',rate:RATE(),by:U?U.username:'',st:lo2?'s':'p'};
+ if(lo2)localStorage.n=(+localStorage.n||0)+1;a.unshift(v);localStorage.iv=JSON.stringify(a);sD({c:'',it:[]});dash();toast(t('savedinv')+' → '+t('his'));vi(0);ss(lo2?'':'⏳');ci2()}
+async function dv(){if(!CV||!confirm(t('cdi')))return;if(S.cloud&&CV.uid&&CV.st=='s'){const j=await api('inv.del',{uid:CV.uid});if(j.error)return toast(errT(j.error))}localStorage.iv=JSON.stringify(IV().filter(v=>CV.uid?v.uid!=CV.uid:v.no!=CV.no));dash();show('his')}
+function hl(){const q=($('#hs').value||'').toLowerCase(),A=IV().map((v,k)=>[v,k]).filter(([v])=>((v.no||'')+' '+(v.c||'')+' '+dt(v.ts)).toLowerCase().includes(q)),pn=IV().filter(v=>v.st=='p').length;
+ $('#hr').innerHTML=`<div class="box">${S.cloud?(pn?'⏳ '+pn+' '+t('pending'):'✅ '+t('synced')):''} ${A.length?`<b>${A.length} ${t('ninv')}</b> · ${pairOf(A.map(z=>z[0]))}`:''}</div>`+A.map(([v,k])=>`<button class="cd" onclick="vi(${k})"><div class="in"><b>${v.no||t('pend')}${v.st=='p'?' ⏳':''}</b><small>${dt(v.ts)} · ${e(v.c)||'—'} · ${v.it.length}${v.by?' · '+e(v.by):''}</small></div><span class="pr">${pair(invT(v).k,invT(v).u)}</span></button>`).join('')||`<div class="sp">${t('nohis')}</div>`}
+async function shareCfg(){if(!S.cloud)return toast(t('needcloud'));const u=cfgLink();if(navigator.share){try{await navigator.share({title:'Price Scanner',text:t('cfgtxt'),url:u});return}catch(x){if(x.name=='AbortError')return}}try{await navigator.clipboard.writeText(u);toast(t('copied'))}catch(x){prompt('',u)}}
+function applyCfg(s){try{const c=JSON.parse(decodeURIComponent(escape(atob(String(s).split('cfg=').pop().trim()))));S={...S,cloud:c.c||''};localStorage.s=JSON.stringify(S);localStorage.removeItem('tk');localStorage.removeItem('u');U=null;history.replaceState(null,'',location.pathname);ap();toast(t('cfgok'));lgShow()}catch(x){toast(t('err'))}}
+addEventListener('online',()=>{if(U){cs();ci2()}});setInterval(()=>{if(!document.hidden&&U&&S.cloud){cs();ci2()}},60000);
+
+const cfgLink=()=>location.origin+location.pathname+'#cfg='+btoa(unescape(encodeURIComponent(JSON.stringify({c:S.cloud}))));
+(function(){let ch=0;P.forEach(p=>{if(!p.pc){p.pc=S.cur=='$'?'USD':'KHR';ch=1}});if(ch&&localStorage.p)localStorage.p=JSON.stringify(P)})();
+function ex(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const b=new Blob(['\ufeff'+['Code,Name,Name_KM,Unit,Price,Wholesale,Stock,Category,Image,Icon,Currency',...P.map(p=>[p.code,p.name,p.name2,p.unit,p.price,p.wholesale,p.stock,p.cat,p.image,p.icon,pcOf(p)].map(q).join(','))].join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='products.csv';a.click()}
+$('#imp').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{ingest(await f.text());toast(t('ok'))}catch(x){toast(t('err'))}ev.target.value=''};
+ap();show('home');loadPH();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(location.hash.startsWith('#cfg='))applyCfg(location.hash.slice(1));else boot();if(!S.cloud&&S.sheet&&navigator.onLine)sync();
+</script></body></html>
